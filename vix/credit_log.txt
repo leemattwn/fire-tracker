@@ -1,3 +1,17 @@
-ok Developed_ex_US_6_Portfolios_ME_BE-ME.csv
-ok 6_Portfolios_ME_Prior_12_2_Daily.csv
-ok 6_Portfolios_2x3.csv
+ok IXC 302
+ok IXG 302
+ok IXJ 302
+ok IXN 302
+ok IXP 302
+ok JXI 244
+ok KXI 244
+ok RXI 244
+ok EXI 244
+ok MXI 244
+ok SPY 408
+ok MTUM 165
+ok IUMO.L 123
+ok IWMO.L 147
+ok URTH 180
+ok Developed_6_Portfolios_ME_Prior_12_2.csv
+ok Developed_MOM_Factor.csv
