@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T07:19:27+00:00",
+ "updated": "2026-12-01T10:08:07+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
@@ -8,9 +8,9 @@
   "close": 7344.73,
   "sma150": 7543.75,
   "sp_above": false,
-  "avgs_close": 27.725,
-  "avgs_sma150": 28.5111,
-  "avgs_date": "2026-11-27",
+  "avgs_close": 27.685,
+  "avgs_sma150": 28.5136,
+  "avgs_date": "2026-11-30",
   "avgs_above": false,
   "raw": false,
   "on": false,
@@ -37,34 +37,34 @@
   "VUAA": {
    "symbol": "VUAA.L",
    "currency": "USD",
-   "price": 142.0,
-   "usd": 142.0,
-   "date": "2026-11-27",
-   "time": "2026-11-30T19:06+00:00"
+   "price": 142.52,
+   "usd": 142.52,
+   "date": "2026-12-01",
+   "time": "2026-12-01T09:52+00:00"
   },
   "AVGS": {
    "symbol": "AVGS.L",
    "currency": "USD",
-   "price": 27.685,
-   "usd": 27.685,
-   "date": "2026-11-27",
-   "time": "2026-11-30T16:35+00:00"
+   "price": 27.796,
+   "usd": 27.796,
+   "date": "2026-12-01",
+   "time": "2026-12-01T09:42+00:00"
   },
   "IB01": {
    "symbol": "IB01.L",
    "currency": "USD",
-   "price": 122.78,
-   "usd": 122.78,
-   "date": "2026-11-27",
-   "time": "2026-11-30T18:52+00:00"
+   "price": 122.8,
+   "usd": 122.8,
+   "date": "2026-12-01",
+   "time": "2026-12-01T09:51+00:00"
   },
   "IUMO": {
    "symbol": "IUMO.L",
    "currency": "USD",
-   "price": 17.95,
-   "usd": 17.95,
-   "date": "2026-11-27",
-   "time": "2026-11-30T16:35+00:00"
+   "price": 18.035,
+   "usd": 18.035,
+   "date": "2026-12-01",
+   "time": "2026-12-01T09:40+00:00"
   },
   "MTUM": {
    "symbol": "MTUM",
@@ -83,7 +83,7 @@
    }
   ]
  },
- "usdhkd": 7.8368,
+ "usdhkd": 7.8378,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
