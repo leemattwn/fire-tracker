@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-03T18:29:34+00:00",
+ "updated": "2026-12-03T21:08:06+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
   "rule": "sp_or_avgs_150",
-  "date": "2026-12-02",
-  "close": 7401.26,
-  "sma150": 7547.28,
+  "date": "2026-12-03",
+  "close": 7405.98,
+  "sma150": 7548.6,
   "sp_above": false,
-  "avgs_close": 27.86,
-  "avgs_sma150": 28.5164,
-  "avgs_date": "2026-12-02",
+  "avgs_close": 27.57,
+  "avgs_sma150": 28.5152,
+  "avgs_date": "2026-12-03",
   "avgs_above": false,
   "raw": false,
   "on": false,
@@ -21,18 +21,18 @@
   "VOO": {
    "symbol": "VOO",
    "currency": "USD",
-   "price": 678.76,
-   "usd": 678.76,
+   "price": 679.48,
+   "usd": 679.48,
    "date": "2026-12-03",
-   "time": "2026-12-03T18:29+00:00"
+   "time": "2026-12-03T21:00+00:00"
   },
   "AVUV": {
    "symbol": "AVUV",
    "currency": "USD",
-   "price": 117.99,
-   "usd": 117.99,
+   "price": 118.225,
+   "usd": 118.225,
    "date": "2026-12-03",
-   "time": "2026-12-03T18:29+00:00"
+   "time": "2026-12-03T20:59+00:00"
   },
   "VUAA": {
    "symbol": "VUAA.L",
@@ -40,7 +40,7 @@
    "price": 143.42,
    "usd": 143.42,
    "date": "2026-12-03",
-   "time": "2026-12-03T17:15+00:00"
+   "time": "2026-12-03T18:51+00:00"
   },
   "AVGS": {
    "symbol": "AVGS.L",
@@ -56,7 +56,7 @@
    "price": 122.86,
    "usd": 122.86,
    "date": "2026-12-03",
-   "time": "2026-12-03T18:03+00:00"
+   "time": "2026-12-03T19:06+00:00"
   },
   "IUMO": {
    "symbol": "IUMO.L",
@@ -69,10 +69,10 @@
   "MTUM": {
    "symbol": "MTUM",
    "currency": "USD",
-   "price": 68.11,
-   "usd": 68.11,
+   "price": 67.935,
+   "usd": 67.935,
    "date": "2026-12-03",
-   "time": "2026-12-03T18:29+00:00"
+   "time": "2026-12-03T20:59+00:00"
   }
  },
  "splits": {
@@ -83,7 +83,7 @@
    }
   ]
  },
- "usdhkd": 7.8336,
+ "usdhkd": 7.8333,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
