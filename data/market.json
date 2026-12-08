@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T07:14:34+00:00",
+ "updated": "2026-12-08T19:35:24+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
@@ -8,9 +8,9 @@
   "close": 7222.54,
   "sma150": 7549.19,
   "sp_above": false,
-  "avgs_close": 27.645,
-  "avgs_sma150": 28.5131,
-  "avgs_date": "2026-12-04",
+  "avgs_close": 27.455,
+  "avgs_sma150": 28.5103,
+  "avgs_date": "2026-12-07",
   "avgs_above": false,
   "raw": false,
   "on": false,
@@ -21,58 +21,58 @@
   "VOO": {
    "symbol": "VOO",
    "currency": "USD",
-   "price": 662.89,
-   "usd": 662.89,
-   "date": "2026-12-07",
-   "time": "2026-12-07T21:00+00:00"
+   "price": 665.03,
+   "usd": 665.03,
+   "date": "2026-12-08",
+   "time": "2026-12-08T19:35+00:00"
   },
   "AVUV": {
    "symbol": "AVUV",
    "currency": "USD",
-   "price": 116.63,
-   "usd": 116.63,
-   "date": "2026-12-07",
-   "time": "2026-12-07T21:00+00:00"
+   "price": 116.41,
+   "usd": 116.41,
+   "date": "2026-12-08",
+   "time": "2026-12-08T19:33+00:00"
   },
   "VUAA": {
    "symbol": "VUAA.L",
    "currency": "USD",
-   "price": 139.88,
-   "usd": 139.88,
-   "date": "2026-12-04",
-   "time": "2026-12-07T19:11+00:00"
+   "price": 139.74,
+   "usd": 139.74,
+   "date": "2026-12-08",
+   "time": "2026-12-08T18:18+00:00"
   },
   "AVGS": {
    "symbol": "AVGS.L",
    "currency": "USD",
-   "price": 27.455,
-   "usd": 27.455,
-   "date": "2026-12-04",
-   "time": "2026-12-07T17:14+00:00"
+   "price": 27.245,
+   "usd": 27.245,
+   "date": "2026-12-08",
+   "time": "2026-12-08T17:05+00:00"
   },
   "IB01": {
    "symbol": "IB01.L",
    "currency": "USD",
    "price": 122.9,
    "usd": 122.9,
-   "date": "2026-12-04",
-   "time": "2026-12-07T19:14+00:00"
+   "date": "2026-12-08",
+   "time": "2026-12-08T18:28+00:00"
   },
   "IUMO": {
    "symbol": "IUMO.L",
    "currency": "USD",
-   "price": 18.13,
-   "usd": 18.13,
-   "date": "2026-12-04",
-   "time": "2026-12-07T19:12+00:00"
+   "price": 18.2,
+   "usd": 18.2,
+   "date": "2026-12-08",
+   "time": "2026-12-08T16:36+00:00"
   },
   "MTUM": {
    "symbol": "MTUM",
    "currency": "USD",
-   "price": 65.56,
-   "usd": 65.56,
-   "date": "2026-12-07",
-   "time": "2026-12-07T21:00+00:00"
+   "price": 65.82,
+   "usd": 65.82,
+   "date": "2026-12-08",
+   "time": "2026-12-08T19:35+00:00"
   }
  },
  "splits": {
@@ -83,7 +83,7 @@
    }
   ]
  },
- "usdhkd": 7.8319,
+ "usdhkd": 7.8314,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
