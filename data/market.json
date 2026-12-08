@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T05:27:31+00:00",
+ "updated": "2026-12-08T07:14:34+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
@@ -83,7 +83,7 @@
    }
   ]
  },
- "usdhkd": 7.8339,
+ "usdhkd": 7.8319,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
