@@ -179,7 +179,7 @@ td.r, th.r { text-align: right; }
     <div class="sighead"><h2 id="sigTitle">Market signal</h2><span class="sigbadge" id="sigBadge">loading…</span></div>
     <p class="small" id="sigText">Loading today's market data…</p>
     <p class="small muted" id="sigMeta"></p>
-    <p class="small" id="sigNote"></p>
+    <p class="small warn" id="sigNote" hidden></p>
   </section>
 
   <section class="panel" aria-labelledby="buyTitle">
@@ -699,10 +699,9 @@ td.r, th.r { text-align: right; }
     const sigNote = $("sigNote");
     if (sigNote) {                                                                     // crash protection off: say so, and when to turn it on
       const tgtHk = +S.target || 0, haveHk = balUsd(V) * fxRate(), share = tgtHk > 0 ? haveHk / tgtHk : 0;
-      sigNote.className = "small" + (share >= PROTECT_AT ? " warn" : " muted");
-      sigNote.textContent = FILTER_SWITCH ? "" : share >= PROTECT_AT
-        ? `Your plan has reached ${(share * 100).toFixed(0)}% of your FI target. Time to turn crash protection back on (the filter, plus 1–2 years of spending in IB01). Ask Claude to switch it on.`
-        : `For information only: crash protection is off, so nothing is sold when the signal turns OFF. It comes back on at ${Math.round(PROTECT_AT * 100)}% of your FI target (${hkFull(tgtHk * PROTECT_AT)}); you're at ${(share * 100).toFixed(0)}%.`;
+      const due = !FILTER_SWITCH && share >= PROTECT_AT;                            // only shown once it's time
+      sigNote.className = "small warn"; sigNote.hidden = !due;
+      sigNote.textContent = due ? `Your plan has reached ${(share * 100).toFixed(0)}% of your FI target. Time to turn crash protection back on (the filter, plus 1–2 years of spending in IB01). Ask Claude to switch it on.` : "";
     }
     const parkSV = filterOn && svSide && sig === false;
     const efNeed = student ? 0 : payNow(6 * S.living), efHave = +HOLD.EF || 0, efFirst = efHave < efNeed;

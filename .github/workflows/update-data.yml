@@ -45,10 +45,10 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           if [ "$FLIP" = "OFF" ]; then
-            ACTION="Both the S&P 500 and AVGS closed below their 150-day averages. For information only: crash protection is off, so don't sell anything. Keep buying as the tracker shows."
+            ACTION="Both the S&P 500 and AVGS closed below their 150-day averages. No action needed: crash protection is off, so don't sell anything. Keep buying as the tracker shows."
             TAGS=chart_with_downwards_trend
           else
-            ACTION="The S&P 500 or AVGS is back above its 150-day average. For information only: nothing to do. Keep buying as the tracker shows."
+            ACTION="The S&P 500 or AVGS is back above its 150-day average. No action needed. Keep buying as the tracker shows."
             TAGS=chart_with_upwards_trend
           fi
           printf '@%s The market signal turned **%s** at the close on %s.\n\n%s\n\n**What to do:** %s\n\nOpen the tracker: %s\n' \

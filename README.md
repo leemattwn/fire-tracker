@@ -32,8 +32,8 @@ The app only shows what to do and what happened. This page explains the rules be
 
 - **Studying (until full-time work):** invest the student amount each month. Protect your grades first.
 - **Building:** emergency fund first, then the full monthly amount. Raise it with every pay rise.
-- **Final approach (last ~5 years before FI):** keep the same plan and keep following the signal. In backtests, adding a cash buffer on top of the filter lowered results.
-- **Retired:** withdraw your retirement income (4% of the target a year), raised with inflation. Keep following the signal. MPF from 65.
+- **Final approach (from 60% of the FI target):** turn crash protection back on: the filter (OFF: small value moves to IB01) plus 1 to 2 years of spending kept in IB01. The tracker tells you when you reach 60%. A crash in these years would delay FI the most.
+- **Retired:** withdraw your retirement income (4% of the target a year), raised with inflation, spending from the IB01 buffer after bad years. MPF from 65.
 
 ## Numbers in the app
 
@@ -41,7 +41,7 @@ The app only shows what to do and what happened. This page explains the rules be
 - **Projection:** 6% a year after inflation (bad 4%, good 8%), starting from your latest balance. Future inflation is assumed to be Hong Kong's 20-year average CPI. Past inflation uses the actual CPI.
 - **Plan says by now:** where the plan expected you to be today. It assumes each month's buy happens on the 15th.
 - **Monthly check-in:** each time you open the app, it saves this month's balance (shares × latest prices, in HK$). The last one each month stays. The chart's past line is made of these check-ins.
-- **History:** every buy, signal switch, rebalance and move, on the day it happened, with your balance right after.
+- **History:** every buy, strategy A swap, rebalance and move to Irish funds, on the day it happened, with your balance right after.
 - **Share splits:** when a fund splits (MTUM went 4-for-1 on 5 Nov 2026), the app multiplies your saved shares once, so the split doesn't look like a crash. If your shares were saved after the split day (you may have already typed IBKR's new number), it asks first instead.
 
 ## How the data works
@@ -49,17 +49,17 @@ The app only shows what to do and what happened. This page explains the rules be
 - `index.html` is the whole tracker. Your plan, shares and history are saved in your own browser only (use Backup now and then). Nothing personal is stored in this repository.
 - `.github/workflows/update-data.yml` runs hourly on weekdays while markets are open. It runs `scripts/update_data.py`, which downloads prices from Yahoo Finance (CNBC as a backup for the S&P 500) and writes `data/market.json`.
 - `data/market.json` holds:
-  - **signal**: S&P 500 and AVGS closes, each one's 150-day average, and the filter state.
+  - **signal**: S&P 500 and AVGS closes, each one's 150-day average, and whether the signal is ON or OFF (shown in the tracker as the market trend).
   - **prices** in US$ for IUMO, MTUM, VOO, AVUV, VUAA, AVGS, IB01 and the 22 strategy-A sector funds.
   - **usdhkd**: the USD/HKD rate.
   - **splits**: each fund's share splits (from Yahoo Finance, plus any known ones).
+  - **cpi**: Hong Kong Composite CPI (Census and Statistics Department).
 
 ### IBKR sync (optional)
 
-`.github/workflows/ibkr-sync.yml` runs `scripts/ibkr_sync.py` each weekday morning. It downloads your positions with an IBKR **Flex Query** and writes them to `data/ibkr.enc.json`, **encrypted** (AES-256-GCM, key from your passphrase), because this repository is public. The app decrypts it on your phone and updates your shares when IBKR's statement is at least as new as your last change. Cash in IBKR (USD, and HKD at today's rate) is split automatically: your emergency fund (if you set it as kept in IBKR, as cash or IB01; never counted); while the signal is OFF, the rest is small-value money waiting (counted on that side); while it's ON, the rest is money waiting to invest (counted in your balance, not in either side, and added to this month's buy). Shares and cash always come from the same IBKR statement, so a buy is never counted twice. Syncs don't add history lines: IBKR keeps the trade record. Holdings outside the plan are shown but not counted.
+`.github/workflows/ibkr-sync.yml` runs `scripts/ibkr_sync.py` each weekday morning. It downloads your positions with an IBKR **Flex Query** and writes them to `data/ibkr.enc.json`, **encrypted** (AES-256-GCM, key from your passphrase), because this repository is public. The app decrypts it on your phone and updates your shares when IBKR's statement is at least as new as your last change. Cash in IBKR (USD, and HKD at today's rate) is split automatically: your emergency fund (if you set it as kept in IBKR, as cash or IB01; never counted), and the rest is money waiting to invest (counted in your balance, not in either side, and added to this month's buy). Once crash protection is back on, cash held while the signal is OFF counts as small-value money waiting instead. Shares and cash always come from the same IBKR statement, so a buy is never counted twice. Syncs don't add history lines: IBKR keeps the trade record. Holdings outside the plan are shown but not counted.
 
 Setup: create an Activity Flex Query (Open Positions, Cash Report, optionally Trades; XML; Last Business Day), turn on the Flex Web Service and generate a token, then add three repository secrets: `IBKR_FLEX_TOKEN`, `IBKR_FLEX_QUERY_ID` and `PLAN_SYNC_KEY` (a long passphrase you also enter once in the app). The token is read-only: it can't trade. Without the secrets the job does nothing.
-  - **cpi**: Hong Kong Composite CPI (Census and Statistics Department).
 
 To refresh the data by hand: Actions tab → "Update market data" → Run workflow.
 
@@ -67,9 +67,10 @@ This is a planning aid, not financial advice.
 
 ## Paper test: industry momentum (pretend money)
 
-A side experiment, separate from the plan. Each month, `scripts/paper_a.py` ranks the 11 SPDR sector ETFs by their
-return over the past 12 months (skipping the latest month), "buys" the top 3 with US$10,000 of pretend money at the
-close of the month's first trading day, and compares the result with simply holding VOO. Costs are included
-(0.10% of each pretend trade, 0.10%/yr fees). It starts in December 2026; results build up in `data/paper_a.json`
-and you get a quiet phone message each month. **It is not a trade instruction**, and nothing touches your account.
-The rule was fixed before testing and passed a backtest from 1927; we review it after 6+ months (about June 2027).
+Strategy A is now part of the plan (from Dec 2026), and the paper test keeps running alongside it as a check, with pretend
+money only. Each month, `scripts/paper_a.py` ranks the 11 SPDR sector ETFs by their return over the past 12 months (skipping
+the latest month) and "buys" at the close of the month's first trading day, tracking two versions against simply holding VOO:
+plain A (always the top 3) and the top-5 rule the plan uses (keep a held sector while it ranks in the top 5). Costs are
+included (0.10% of each pretend trade, 0.10%/yr fees). Results build up in `data/paper_a.json`, and you get a quiet phone
+message each month. The tracker reads the latest ranking from this file to choose strategy A's sectors. We review the
+results around June 2027: if A looks badly off, new momentum money goes back to IUMO.
