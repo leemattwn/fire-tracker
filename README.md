@@ -10,12 +10,12 @@ The app only shows what to do and what happened. This page explains the rules be
 
 - **Split (from 9 Dec 2026):** 60% small value (AVUV now, AVGS once larger), 40% momentum through strategy A. IUMO, MTUM, VUAA and VOO already owned are kept and count toward the 40%; VUAA and VOO are sold first whenever money comes out of that side.
 - **Strategy A:** each month, rank the 11 US sector funds by their return over the past 12 months, skipping the latest month. Hold 3 of them: any you already hold that still rank in the top 5, topped up with the best-ranked others. When one you hold drops below 5th, the app shows a task to swap it. The ranking comes from the paper test (data/paper_a.json), updated on the first trading days of each month.
-  - Small buys use the US-listed SPDR funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY). Bigger ones use the Invesco Irish versions of the same indices (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS), which cost about US$450–920 a share, so they're only used when the amount buys at least one share.
+  - Small buys use the US-listed SPDR funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY). Bigger ones use the Invesco Irish versions of the same indices (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS). All of them trade in fractions at IBKR, so their share price (about US$450–920) doesn't matter.
   - New momentum money goes to whichever of the 3 is furthest behind.
 - **Monthly buy (the 15th):** the whole amount goes to whichever side is below its target. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date.
   - Buys under US$800 use the US-listed fund (AVUV or a US sector fund, about US$0.35 a trade). Bigger buys go straight to the Irish fund (AVGS or an Invesco sector fund, about US$1.70 a trade).
   - The amount rises with Hong Kong inflation once a year from the plan start.
-- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$3,000, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin, if the holding is worth at least one Irish share). Irish funds pay less dividend tax and avoid US estate tax.
+- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$3,000, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin). Irish funds pay less dividend tax and avoid US estate tax.
 - **Rebalance:** whenever small value drifts outside 50–70% (the signal no longer gates it; tested 10 Dec 2026, gating made no difference). Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 

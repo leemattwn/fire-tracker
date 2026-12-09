@@ -628,8 +628,9 @@ td.r, th.r { text-align: right; }
     for (const s of order) { if (picks.length >= 3) break; if (!picks.includes(s)) picks.push(s); }
     return { picks, rank, month: m.month };
   }
-  // Which listing of a sector to buy with `amt` US$: the Irish one only when the amount is big enough and buys at least one share.
-  const sectTicker = (s, amt) => (amt >= DIRECT_MIN && isFinite(px(UC[s])) && px(UC[s]) <= amt ? UC[s] : s);
+  // Which listing of a sector to buy with `amt` US$: the Irish one when the amount is big enough (all are fractional at IBKR,
+  // checked against its fractional-share list on 10 Dec 2026, so the ~US$900 share price doesn't matter).
+  const sectTicker = (s, amt) => (amt >= DIRECT_MIN ? UC[s] : s);
   const sumOf = (V, ts) => ts.reduce((a, t) => a + (V[t] || 0), 0);   // fund shares; CASH = US$ waiting while the signal is OFF; EF = emergency fund in HK$ (outside the plan)
   let MKT = null;                                                                    // data/market.json
   const fxRate = () => (MKT && +MKT.usdhkd > 0 ? +MKT.usdhkd : 7.8);
@@ -904,7 +905,7 @@ td.r, th.r { text-align: right; }
           sells, buys };
       }
     }
-    const movable = allOf(US_LISTED).filter(s => !UC[s.t] || (isFinite(px(UC[s.t])) && s.usd >= px(UC[s.t])));   // an Irish sector fund costs ~US$900 a share
+    const movable = allOf(US_LISTED);
     if (usNow > US_MOVE && movable.length) {
       const sells = movable, dest = t => (t === "AVUV" ? "AVGS" : UC[t] || "IUMO");   // MTUM and any VOO go to IUMO, AVUV to AVGS, each sector fund to its Irish twin
       const buys = [...new Set(sells.map(s => dest(s.t)))].map(d => ({ opts: [d], usd: sells.filter(s => dest(s.t) === d).reduce((a, s) => a + s.usd, 0) })).filter(b => b.usd > 1);
