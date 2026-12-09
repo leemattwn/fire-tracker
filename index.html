@@ -711,7 +711,11 @@ td.r, th.r { text-align: right; }
     const lcCode = aPick ? sectTicker(aPick, monthUsd) : (useUS ? "MTUM" : "IUMO");
     const code = efFirst ? "EF" : parkSV ? park : svSide ? (useUS ? "AVUV" : "AVGS") : lcCode;
     const T = Math.round(tgt * 100);
-    const aTxt = aPick ? ` Strategy A holds ${A.picks.join(", ")} (from the ${A.month} ranking); ${aPick} (${SNAME[aPick]}) is the furthest behind.` : "";
+    const aNone = aPick && A.picks.every(s => secVal(V, s) <= 1), aZero = aPick && secVal(V, aPick) <= 1;
+    const aTxt = !aPick ? "" : ` Strategy A's sectors from the ${A.month} ranking are ${A.picks.map(s => `${s} (${SNAME[s]})`).join(", ")}; ` +
+      (aNone ? `you don't hold any yet, so start with ${aPick}, the top-ranked one. The next buys add the others.`
+        : aZero ? `you don't hold any ${aPick} yet, so it comes next.`
+        : `you hold the least ${aPick}, so it comes next.`);
     const why = efFirst ? `Put all of it in your emergency fund (a savings account). You have ${hkFull(efHave)} of ${hkFull(efNeed)}.`
       : parkSV ? (useUS ? "Keep this month's money as US$ cash in IBKR. Don't buy anything." : "Buy IB01 with all of it. The signal is OFF.")
       : `Buy ${code} with all of it.` + (tot <= 0 ? (svSide ? "" : aTxt) : svSide ? ` Small value is ${(sv / tot * 100).toFixed(0)}% of your plan (target ${T}%).` : ` Momentum is ${(sp / tot * 100).toFixed(0)}% of your plan (target ${100 - T}%).` + aTxt);
