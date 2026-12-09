@@ -1,17 +1,11 @@
-ok IXC 302
-ok IXG 302
-ok IXJ 302
-ok IXN 302
-ok IXP 302
-ok JXI 244
-ok KXI 244
-ok RXI 244
-ok EXI 244
-ok MXI 244
-ok SPY 408
-ok MTUM 165
-ok IUMO.L 123
-ok IWMO.L 147
-ok URTH 180
-ok Developed_6_Portfolios_ME_Prior_12_2.csv
-ok Developed_MOM_Factor.csv
+XLBS.L OK USD 631.4 Invesco Materials S&P US Select Sector UCITS ETF
+XLCS.L OK USD 94.87 Invesco Communications S&P US Select Sector UCITS ETF USD Acc
+XLES.L OK USD 886.0 Invesco Energy S&P US Select Sector UCITS ETF
+XLFS.L OK USD 444.65 Invesco Financials S&P US Select Sector UCITS ETF
+XLIS.L OK USD 922.0 Invesco Industrials S&P US Select Sector UCITS ETF
+XLKS.L OK USD 906.8 Invesco Technology S&P US Select Sector UCITS ETF
+XLPS.L OK USD 842.0 Invesco Consumer Staples S&P US Select Sector UCITS ETF
+XRES.L OK USD 27.49 Invesco Real Estate S&P US Select Sector UCITS ETF
+XLUS.L OK USD 642.1 Invesco Utilities S&P US Select Sector UCITS ETF
+XLVS.L OK USD 923.3 Invesco Health Care S&P US Select Sector UCITS ETF
+XLYS.L OK USD 833.1 Invesco Consumer Discretionary S&P US Select Sector UCITS ETF
