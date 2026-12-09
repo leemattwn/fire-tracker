@@ -686,7 +686,7 @@ td.r, th.r { text-align: right; }
     const tot = sp + sv, student = ageAt(today()) < S.gradAge;
     const usNow = sumOf(V, US_LISTED);
     // Which listing depends on the size of this month's buy. London trades cost US$1.70 against US$0.35 in New York,
-    // so small buys go to MTUM/AVUV and are moved to the Irish funds in one go once they pass US$3,000.
+    // so small buys go to MTUM/AVUV and are moved to the Irish funds in one go once they pass US$1,500.
     const monthUsd = payNow(contribAt(ageAt(today()))) / fxRate(), useUS = monthUsd < DIRECT_MIN;
     const tgt = Math.min(100, Math.max(0, isFinite(+S.svShare) ? +S.svShare : SV)) / 100;
     const svSide = tot <= 0 ? tgt >= 0.5 : sv / tot < tgt;
@@ -874,7 +874,7 @@ td.r, th.r { text-align: right; }
 
   // ---------- to do: signal switches, the yearly move to Irish funds, rebalancing ----------
   const FILTER_MIN = 1500;   // US$ in small value before the filter is worth its switching fees
-  const US_MOVE = 3000;      // move US-listed funds to the Irish ones as soon as they pass this
+  const US_MOVE = 1500;      // move US-listed funds to the Irish ones as soon as they pass this (lowered from 3,000 on 10 Dec 2026; pays back in about a year)
   const BAND = 0.10;         // rebalance when small value is more than 10 points from its target (60%)
   let ACT = null;
   function planAction(c) {

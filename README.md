@@ -15,7 +15,7 @@ The app only shows what to do and what happened. This page explains the rules be
 - **Monthly buy (the 15th):** the whole amount goes to whichever side is below its target. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date.
   - Buys under US$800 use the US-listed fund (AVUV or a US sector fund, about US$0.35 a trade). Bigger buys go straight to the Irish fund (AVGS or an Invesco sector fund, about US$1.70 a trade).
   - The amount rises with Hong Kong inflation once a year from the plan start.
-- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$3,000, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin). Irish funds pay less dividend tax and avoid US estate tax.
+- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$1,500, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin). Irish funds pay less dividend tax and avoid US estate tax.
 - **Rebalance:** whenever small value drifts outside 50–70% (the signal no longer gates it; tested 10 Dec 2026, gating made no difference). Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 
