@@ -45,15 +45,15 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
           if [ "$FLIP" = "OFF" ]; then
-            ACTION="Both the S&P 500 and AVGS closed below their 150-day averages. Sell your small-value funds (AVUV, AVGS) and buy IB01, if they total over US\$1,500. The tracker's To do box shows the exact trades."
+            ACTION="Both the S&P 500 and AVGS closed below their 150-day averages. For information only: crash protection is off, so don't sell anything. Keep buying as the tracker shows."
             TAGS=chart_with_downwards_trend
           else
-            ACTION="The S&P 500 or AVGS is back above its 150-day average. Sell your parked IB01 and buy back small value (the tracker shows which fund)."
+            ACTION="The S&P 500 or AVGS is back above its 150-day average. For information only: nothing to do. Keep buying as the tracker shows."
             TAGS=chart_with_upwards_trend
           fi
           printf '@%s The market signal turned **%s** at the close on %s.\n\n%s\n\n**What to do:** %s\n\nOpen the tracker: %s\n' \
             "$OWNER" "$FLIP" "$WHEN" "$DETAIL" "$ACTION" "$SITE" > body.md
-          bash scripts/notify.sh "Signal $FLIP ($WHEN close)" "$ACTION" high "$TAGS" "Signal $FLIP on $WHEN" body.md
+          bash scripts/notify.sh "Signal $FLIP ($WHEN close)" "$ACTION" default "$TAGS" "Signal $FLIP on $WHEN" body.md
           python3 -c "import json; p='data/market.json'; d=json.load(open(p)); d['alert']['sent']=True; json.dump(d, open(p,'w'), indent=1)"
       - name: Warn if market data has stopped updating
         if: fromJSON(steps.data.outputs.stale_days || '0') >= 5 && (github.event.schedule == '35 21 * * 1-5' || github.event_name == 'workflow_dispatch')

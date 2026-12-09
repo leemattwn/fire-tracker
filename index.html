@@ -179,6 +179,7 @@ td.r, th.r { text-align: right; }
     <div class="sighead"><h2 id="sigTitle">Market signal</h2><span class="sigbadge" id="sigBadge">loading…</span></div>
     <p class="small" id="sigText">Loading today's market data…</p>
     <p class="small muted" id="sigMeta"></p>
+    <p class="small" id="sigNote"></p>
   </section>
 
   <section class="panel" aria-labelledby="buyTitle">
@@ -642,7 +643,7 @@ td.r, th.r { text-align: right; }
   const efWhere = () => IBS.efWhere || "bank";
   const synced = () => !!ibKey() && isFinite(+IBS.cashUsd);
   const spareCash = () => (synced() ? Math.max(0, +IBS.cashUsd - (efWhere() === "cash" ? (+HOLD.EF || 0) / fxRate() : 0)) : 0);
-  const parkedCash = () => (synced() ? (sigOn() === false && !!S.filterStarted ? spareCash() : 0) : (+HOLD.CASH || 0));
+  const parkedCash = () => (synced() ? (FILTER_SWITCH && sigOn() === false && !!S.filterStarted ? spareCash() : 0) : (+HOLD.CASH || 0));
   const ibCashUsd = () => (synced() ? Math.max(0, spareCash() - parkedCash()) : 0);
   const balUsd = V => planUsd(V) + ibCashUsd();
   const vals = (h = HOLD) => { const o = {}; for (const t in HOLD) o[t] = (+h[t] || 0) * (isFinite(px(t)) ? px(t) : 0); if (h === HOLD) o.CASH = parkedCash(); return o; };
@@ -657,8 +658,13 @@ td.r, th.r { text-align: right; }
   // buying AVUV/AVGS as normal until the signal turns ON; from then on, the next OFF moves small value to IB01.
   // Only settled numbers count: never a half-typed holding, never before prices and history have loaded. A start that was
   // recorded by mistake (small value under US$1,500 now, nothing parked in IB01, and no saved month ever at US$1,500) is undone.
+  // Your decision (10 Dec 2026): crash protection is OFF while you build up. The signal is still worked out and shown, as
+  // a read on the market trend, but nothing is sold when it turns OFF and rebalancing ignores it. Turn it back on (set
+  // FILTER_SWITCH to true) when the plan reaches PROTECT_AT of your FI target; the signal card reminds you.
+  const FILTER_SWITCH = false, PROTECT_AT = 0.6;
   const waitingForOn = V => !S.filterStarted && sigOn() !== true && V.IB01 + V.CASH <= 1;
   function checkFilterStart(V) {
+    if (!FILTER_SWITCH) return;
     if (!MKT || !db || !S.setupDone || filterSaving || holdTimer || !ciLoaded || missingPx().length) return;
     const now = svUsdOf(V);
     let next = null;
@@ -687,8 +693,16 @@ td.r, th.r { text-align: right; }
     // The filter starts once small value (funds + parked IB01 + cash waiting) has reached US$1,500 and the signal is ON, and then
     // stays on for good, so a fall below US$1,500 (in a crash, or after switching fees) can never leave money stranded or skip a switch.
     const reached = risk + V.IB01 + V.CASH >= FILTER_MIN;
-    const filterOn = !!S.filterStarted || V.IB01 + V.CASH > 1 || (reached && !waitingForOn(V));
+    const filterOn = FILTER_SWITCH && (!!S.filterStarted || V.IB01 + V.CASH > 1 || (reached && !waitingForOn(V)));
     checkFilterStart(V);
+    const sigNote = $("sigNote");
+    if (sigNote) {                                                                     // crash protection off: say so, and when to turn it on
+      const tgtHk = +S.target || 0, haveHk = balUsd(V) * fxRate(), share = tgtHk > 0 ? haveHk / tgtHk : 0;
+      sigNote.className = "small" + (share >= PROTECT_AT ? " warn" : " muted");
+      sigNote.textContent = FILTER_SWITCH ? "" : share >= PROTECT_AT
+        ? `Your plan has reached ${(share * 100).toFixed(0)}% of your FI target. Time to turn crash protection back on (the filter, plus 1–2 years of spending in IB01). Ask Claude to switch it on.`
+        : `For information only: crash protection is off, so nothing is sold when the signal turns OFF. It comes back on at ${Math.round(PROTECT_AT * 100)}% of your FI target (${hkFull(tgtHk * PROTECT_AT)}); you're at ${(share * 100).toFixed(0)}%.`;
+    }
     const parkSV = filterOn && svSide && sig === false;
     const efNeed = student ? 0 : payNow(6 * S.living), efHave = +HOLD.EF || 0, efFirst = efHave < efNeed;
     const park = useUS ? "CASH" : "IB01";                                           // small amounts wait as cash: an IB01 trade would cost too much
@@ -701,7 +715,7 @@ td.r, th.r { text-align: right; }
     const why = efFirst ? `Put all of it in your emergency fund (a savings account). You have ${hkFull(efHave)} of ${hkFull(efNeed)}.`
       : parkSV ? (useUS ? "Keep this month's money as US$ cash in IBKR. Don't buy anything." : "Buy IB01 with all of it. The signal is OFF.")
       : `Buy ${code} with all of it.` + (tot <= 0 ? (svSide ? "" : aTxt) : svSide ? ` Small value is ${(sv / tot * 100).toFixed(0)}% of your plan (target ${T}%).` : ` Momentum is ${(sp / tot * 100).toFixed(0)}% of your plan (target ${100 - T}%).` + aTxt);
-    const waitTxt = reached && waitingForOn(V) && sig === false ? " Small value has passed US$1,500, but the signal was already OFF, so nothing is sold: the filter starts once the signal turns ON." : "";
+    const waitTxt = FILTER_SWITCH && reached && waitingForOn(V) && sig === false ? " Small value has passed US$1,500, but the signal was already OFF, so nothing is sold: the filter starts once the signal turns ON." : "";
     $("buyFund").textContent = code === "EF" ? "Savings" : code === "CASH" ? "Cash" : code; $("buyFund").dataset.code = code; $("buyWhy").textContent = why + waitTxt;
     const realAmt = contribAt(ageAt(today())), pay = payNow(realAmt);
     const bd = nextBuyDay(), moved = bd.getDate() !== 15;
@@ -872,9 +886,9 @@ td.r, th.r { text-align: right; }
         text: `Sell all your ${sells.map(s => s.t).join(" and ")} (${usd(risk)}). Buy IB01 with the money.`,
         sells, buys: [{ opts: ["IB01"], usd: risk }] };
     }
-    if (sig === true && V.IB01 + V.CASH > 1) {
+    if ((sig === true || !FILTER_SWITCH) && V.IB01 + V.CASH > 1) {     // with protection off, anything parked goes back at once
       const amt = V.IB01 + V.CASH, to = amt >= DIRECT_MIN ? "AVGS" : "AVUV", parts = allOf(["IB01", "CASH"]);
-      return { kind: "in", head: "Signal is back ON: buy back small value", note: "Moved waiting money back into small value",
+      return { kind: "in", head: FILTER_SWITCH ? "Signal is back ON: buy back small value" : "Put parked money back into small value", note: "Moved waiting money back into small value",
         text: V.IB01 > 1 ? `Sell your IB01 (${usd(V.IB01)})${V.CASH > 1 ? ` and use your ${usd(V.CASH)} cash` : ""}. Buy ${to} with the money.` : `Use your ${usd(V.CASH)} cash to buy ${to}.`,
         sells: parts.map(p => p.t === "CASH" ? { ...p, sh: p.usd } : p), buys: [{ opts: [to, to === "AVUV" ? "AVGS" : "AVUV"], usd: amt }] };
     }

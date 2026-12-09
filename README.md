@@ -1,6 +1,6 @@
 # Investment plan
 
-A personal investment plan tracker for a 60% small value / 40% momentum plan (strategy A), with a live market-filter signal.
+A personal investment plan tracker for a 60% small value / 40% momentum plan (strategy A), with a live market-trend signal.
 
 **Open it:** https://leemattwn.github.io/fire-tracker/
 
@@ -16,17 +16,16 @@ The app only shows what to do and what happened. This page explains the rules be
   - Buys under US$800 use the US-listed fund (AVUV or a US sector fund, about US$0.35 a trade). Bigger buys go straight to the Irish fund (AVGS or an Invesco sector fund, about US$1.70 a trade).
   - The amount rises with Hong Kong inflation once a year from the plan start.
 - **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$3,000, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin, if the holding is worth at least one Irish share). Irish funds pay less dividend tax and avoid US estate tax.
-- **Rebalance:** only if small value drifts outside 50–70% and the signal is ON. Monthly buys normally keep it inside the band, so this is rare.
+- **Rebalance:** whenever small value drifts outside 50–70% (the signal no longer gates it; tested 10 Dec 2026, gating made no difference). Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 
 ## The signal
 
 - **ON** while the S&P 500 **or** AVGS closes above its own 150-day average.
 - **OFF** only when **both** close below their 150-day averages for two closes in a row. It turns back ON when either is above for two closes.
-- **OFF:** sell AVUV/AVGS and buy IB01. While OFF, new small-value money waits in IB01, or as US$ cash for buys under US$800.
-- **ON again:** sell IB01 and buy back small value.
-- The filter only starts once small value (including IB01 and cash waiting) first reaches US$1,500. Below that, switching fees cost more than it saves. If the signal is already OFF at that point, nothing is sold: you keep buying as normal and the filter starts when the signal next turns ON. Once started, it stays on.
-- The momentum side (strategy A, IUMO) is never switched by the filter.
+- **Crash protection is off (decided 10 Dec 2026).** The signal is still worked out, shown in the tracker and sent as an alert, as a read on the market trend, but nothing is sold when it turns OFF, and rebalancing ignores it. In the backtests, switching to IB01 cost more than it saved while building up to financial independence; its benefit is near the finish line.
+- **Never sell in a crash.** Without the filter, falls of about 50% are possible. Keep buying as the tracker shows.
+- **Turning it back on:** when the plan reaches 60% of the FI target, the tracker says so. Then the filter goes back on (OFF: sell AVUV/AVGS and buy IB01; ON again: buy back small value) and 1 to 2 years of spending is built up in IB01, to protect the years just before FI.
 - Alerts go to your phone (ntfy) and email (a GitHub issue) when the signal flips, plus a reminder before each month's buy.
 
 ## Phases
