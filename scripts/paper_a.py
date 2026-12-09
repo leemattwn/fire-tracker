@@ -17,6 +17,7 @@ BENCH = "VOO"
 START_MONTH = "2026-12"          # first month the pretend portfolio trades (rule written 2026-11-20)
 START_VALUE = 10_000.0
 TOP, TRADE_COST, FEE, BENCH_FEE = 3, 0.001, 0.001, 0.0003
+BUFFER = 5                       # top-5 rule: a held sector is kept while it ranks this high or better
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "paper_a.json")
 UA = {"User-Agent": "Mozilla/5.0 (fire-tracker paper job)"}
 
@@ -66,26 +67,43 @@ def step(state, prices):
         me = [x for x in month_ends(prices[s]) if x[0] < exec_month]
         if len(me) < 13: raise RuntimeError(f"{s}: only {len(me)} month-ends of history")
         sig[s] = me[-2][2] / me[-13][2] - 1
-    picks = sorted(ETFS, key=lambda s: -sig[s])[:TOP]
+    order = sorted(ETFS, key=lambda s: -sig[s]); rank = {s: i + 1 for i, s in enumerate(order)}
+    picks = order[:TOP]
     new_w = {s: 1 / TOP for s in picks}
-    if state["months"]:
-        prev = state["months"][-1]
-        grown = {s: w * px[s] / prev["px"][s] for s, w in prev["weights"].items()}
-        g = sum(grown.values()); value = prev["value"] * g; drift = {s: v / g for s, v in grown.items()}
+    # Second version (added 9 Dec 2026, pre-registered as PREREG_ABUFFER.md): keep a held sector while it ranks in the top 5.
+    prev = state["months"][-1] if state["months"] else None
+    held5 = list(prev.get("picks5", prev["picks"])) if prev else []
+    picks5 = sorted([s for s in held5 if rank[s] <= BUFFER], key=lambda s: rank[s])[:TOP]
+    for s in order:
+        if len(picks5) >= TOP: break
+        if s not in picks5: picks5.append(s)
+    new_w5 = {s: 1 / TOP for s in picks5}
+
+    def grow(weights, value0, months_held):
+        grown = {s: w * px[s] / prev["px"][s] for s, w in weights.items()}
+        g = sum(grown.values())
+        return value0 * g * (1 - FEE / 12) ** months_held, {s: v / g for s, v in grown.items()}
+
+    if prev:
         months_held = max(1, (int(exec_month[:4]) - int(prev["month"][:4])) * 12 + int(exec_month[5:]) - int(prev["month"][5:]))
-        value *= (1 - FEE / 12) ** months_held
+        value, drift = grow(prev["weights"], prev["value"], months_held)
+        value5, drift5 = grow(prev.get("weights5", prev["weights"]), prev.get("value5", prev["value"]), months_held)
         bench = prev["bench"] * px[BENCH] / prev["px"][BENCH] * (1 - BENCH_FEE / 12) ** months_held
     else:
         value, bench, drift = START_VALUE, START_VALUE, {}
+        value5, drift5 = START_VALUE, {}
     turnover = sum(abs(new_w.get(s, 0) - drift.get(s, 0)) for s in set(new_w) | set(drift))
+    turnover5 = sum(abs(new_w5.get(s, 0) - drift5.get(s, 0)) for s in set(new_w5) | set(drift5))
     value *= 1 - TRADE_COST * turnover
+    value5 *= 1 - TRADE_COST * turnover5
     state["months"].append({"month": exec_month, "date": exec_date, "picks": picks, "weights": new_w,
                             "signal": {s: round(v, 4) for s, v in sig.items()},
-                            "px": {s: px[s] for s in set(picks) | set(drift) | {BENCH}},
-                            "value": round(value, 2), "bench": round(bench, 2), "turnover": round(turnover, 3)})
+                            "px": {s: px[s] for s in set(picks) | set(drift) | set(picks5) | set(drift5) | {BENCH}},
+                            "value": round(value, 2), "bench": round(bench, 2), "turnover": round(turnover, 3),
+                            "picks5": picks5, "weights5": new_w5, "value5": round(value5, 2), "turnover5": round(turnover5, 3)})
     n = len(state["months"]); gap = value / bench - 1
-    msg = (f"Paper test only, no real trade. {exec_date}: now holding {', '.join(picks)}. "
-           f"Pretend US${value:,.0f} vs VOO US${bench:,.0f} ({gap:+.1%}) after {n - 1} month(s).")
+    msg = (f"Paper test only, no real trade. {exec_date}: now holding {', '.join(picks)} (top-5 rule: {', '.join(picks5)}). "
+           f"Pretend US${value:,.0f} (top-5 rule US${value5:,.0f}) vs VOO US${bench:,.0f} ({gap:+.1%}) after {n - 1} month(s).")
     return state, msg
 
 

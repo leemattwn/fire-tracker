@@ -12,6 +12,12 @@ FUNDS = {  # tracker name -> Yahoo symbol
     "VOO": "VOO", "AVUV": "AVUV", "VUAA": "VUAA.L", "AVGS": "AVGS.L",
     "IB01": "IB01.L", "IUMO": "IUMO.L", "MTUM": "MTUM",
 }
+# Strategy A's sector funds (from Dec 2026): SPDR US-listed for small buys, Invesco Irish (same indices, US$ lines) for big ones.
+SECTORS = {"XLB": "XLBS", "XLC": "XLCS", "XLE": "XLES", "XLF": "XLFS", "XLI": "XLIS", "XLK": "XLKS",
+           "XLP": "XLPS", "XLRE": "XRES", "XLU": "XLUS", "XLV": "XLVS", "XLY": "XLYS"}
+for _us, _ie in SECTORS.items():
+    FUNDS[_us] = _us
+    FUNDS[_ie] = _ie + ".L"
 UA = {"User-Agent": "Mozilla/5.0 (fire-tracker data job)"}
 
 

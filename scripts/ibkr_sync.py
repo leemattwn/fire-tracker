@@ -12,7 +12,9 @@ from datetime import datetime, timezone
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "ibkr.enc.json")
 BASE = "https://ndcdyn.interactivebrokers.com/AccountManagement/FlexWebService"
 UA = {"User-Agent": "fire-tracker/1.0 (Python urllib)"}
-KNOWN = {"IUMO", "MTUM", "VUAA", "VOO", "AVUV", "AVGS", "IB01"}      # the funds the tracker knows
+KNOWN = {"IUMO", "MTUM", "VUAA", "VOO", "AVUV", "AVGS", "IB01",      # the funds the tracker knows
+         "XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY",              # strategy A, US-listed
+         "XLBS", "XLCS", "XLES", "XLFS", "XLIS", "XLKS", "XLPS", "XRES", "XLUS", "XLVS", "XLYS"}     # strategy A, Irish (Invesco)
 ITER = 310_000
 
 

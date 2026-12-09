@@ -1,6 +1,6 @@
 # Investment plan
 
-A personal investment plan tracker for a 70% small value / 30% large-cap momentum plan, with a live market-filter signal.
+A personal investment plan tracker for a 60% small value / 40% momentum plan (strategy A), with a live market-filter signal.
 
 **Open it:** https://leemattwn.github.io/fire-tracker/
 
@@ -8,12 +8,15 @@ The app only shows what to do and what happened. This page explains the rules be
 
 ## The plan
 
-- **Split:** 70% small value (AVUV now, AVGS once larger), 30% large caps (IUMO, or MTUM for small buys). VUAA or VOO bought before the switch to IUMO are kept, count toward the 30%, and are sold first whenever money comes out of that side.
+- **Split (from 9 Dec 2026):** 60% small value (AVUV now, AVGS once larger), 40% momentum through strategy A. IUMO, MTUM, VUAA and VOO already owned are kept and count toward the 40%; VUAA and VOO are sold first whenever money comes out of that side.
+- **Strategy A:** each month, rank the 11 US sector funds by their return over the past 12 months, skipping the latest month. Hold 3 of them: any you already hold that still rank in the top 5, topped up with the best-ranked others. When one you hold drops below 5th, the app shows a task to swap it. The ranking comes from the paper test (data/paper_a.json), updated on the first trading days of each month.
+  - Small buys use the US-listed SPDR funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY). Bigger ones use the Invesco Irish versions of the same indices (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS), which cost about US$450–920 a share, so they're only used when the amount buys at least one share.
+  - New momentum money goes to whichever of the 3 is furthest behind.
 - **Monthly buy (the 15th):** the whole amount goes to whichever side is below its target. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date.
-  - Buys under US$800 use the US-listed fund (AVUV or MTUM, US$0.35 a trade). Bigger buys go straight to the Irish fund (AVGS or IUMO, US$1.70 a trade).
+  - Buys under US$800 use the US-listed fund (AVUV or a US sector fund, about US$0.35 a trade). Bigger buys go straight to the Irish fund (AVGS or an Invesco sector fund, about US$1.70 a trade).
   - The amount rises with Hong Kong inflation once a year from the plan start.
-- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, any VOO) pass US$3,000, sell them and buy IUMO and AVGS. Irish funds pay less dividend tax and avoid US estate tax.
-- **Rebalance:** only if small value drifts outside 60–80% and the signal is ON. Monthly buys normally keep it inside the band, so this is rare.
+- **Move to Irish funds:** once US-listed funds (MTUM, AVUV, US sector funds, any VOO) pass US$3,000, sell them and buy the Irish versions (MTUM and VOO go to IUMO, AVUV to AVGS, each sector fund to its Invesco twin, if the holding is worth at least one Irish share). Irish funds pay less dividend tax and avoid US estate tax.
+- **Rebalance:** only if small value drifts outside 50–70% and the signal is ON. Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 
 ## The signal
@@ -23,7 +26,7 @@ The app only shows what to do and what happened. This page explains the rules be
 - **OFF:** sell AVUV/AVGS and buy IB01. While OFF, new small-value money waits in IB01, or as US$ cash for buys under US$800.
 - **ON again:** sell IB01 and buy back small value.
 - The filter only starts once small value (including IB01 and cash waiting) first reaches US$1,500. Below that, switching fees cost more than it saves. If the signal is already OFF at that point, nothing is sold: you keep buying as normal and the filter starts when the signal next turns ON. Once started, it stays on.
-- The large-cap side (IUMO) is never switched.
+- The momentum side (strategy A, IUMO) is never switched by the filter.
 - Alerts go to your phone (ntfy) and email (a GitHub issue) when the signal flips, plus a reminder before each month's buy.
 
 ## Phases
@@ -48,7 +51,7 @@ The app only shows what to do and what happened. This page explains the rules be
 - `.github/workflows/update-data.yml` runs hourly on weekdays while markets are open. It runs `scripts/update_data.py`, which downloads prices from Yahoo Finance (CNBC as a backup for the S&P 500) and writes `data/market.json`.
 - `data/market.json` holds:
   - **signal**: S&P 500 and AVGS closes, each one's 150-day average, and the filter state.
-  - **prices** in US$ for IUMO, MTUM, VOO, AVUV, VUAA, AVGS and IB01.
+  - **prices** in US$ for IUMO, MTUM, VOO, AVUV, VUAA, AVGS, IB01 and the 22 strategy-A sector funds.
   - **usdhkd**: the USD/HKD rate.
   - **splits**: each fund's share splits (from Yahoo Finance, plus any known ones).
 
