@@ -896,21 +896,23 @@ td.r, th.r { text-align: right; }
         text: V.IB01 > 1 ? `Sell your IB01 (${usd(V.IB01)})${V.CASH > 1 ? ` and use your ${usd(V.CASH)} cash` : ""}. Buy ${to} with the money.` : `Use your ${usd(V.CASH)} cash to buy ${to}.`,
         sells: parts.map(p => p.t === "CASH" ? { ...p, sh: p.usd } : p), buys: [{ opts: [to, to === "AVUV" ? "AVGS" : "AVUV"], usd: amt }] };
     }
-    if (A) {                                    // strategy A: a held sector that fell out of the top 5 (or a 4th one) is swapped
-      const drop = SECT.filter(s => secVal(V, s) > 1 && !A.picks.includes(s));
-      if (drop.length) {
-        const sells = allOf(drop.flatMap(s => [s, UC[s]])), amt = sells.reduce((a, s) => a + s.usd, 0);
+    if (A) {                                    // strategy A: a held sector that fell out of the top 5 (or a 4th one) is swapped;
+      const drop = SECT.filter(s => secVal(V, s) > 1 && !A.picks.includes(s));   // MTUM (the old momentum half) goes into A too (10 Dec 2026)
+      const old = V.MTUM > 1 ? ["MTUM"] : [], out = [...drop, ...old];
+      if (out.length) {
+        const sells = allOf([...drop.flatMap(s => [s, UC[s]]), ...old]), amt = sells.reduce((a, s) => a + s.usd, 0);
         const add = A.picks.filter(s => secVal(V, s) <= 1), to = add.length ? add : A.picks, each = amt / to.length;
-        const buys = to.map(s => { const t = sectTicker(s, each); return { opts: [t, t === s ? UC[s] : s], usd: each }; });
-        const why = drop.length > 1 ? "they are no longer in strategy A" : `${SNAME[drop[0]]} ranks ${A.rank[drop[0]]} of 11 now`;
-        return { kind: "rotate", head: `Strategy A: swap ${list(drop)} for ${list(to)}`, note: `Rotated strategy A: ${drop.join(", ")} to ${to.join(", ")}`,
+        const buys = to.map(s => { const t = usNow > US_MOVE ? UC[s] : sectTicker(s, each); return { opts: [t, t === s ? UC[s] : s], usd: each }; });   // a move to Irish is due anyway: skip the US step
+        const why = !drop.length ? "strategy A replaces the old momentum fund"
+          : out.length > 1 ? "they are no longer in strategy A" : `${SNAME[drop[0]]} ranks ${A.rank[drop[0]]} of 11 now`;
+        return { kind: "rotate", head: `Strategy A: swap ${list(out)} for ${list(to)}`, note: `Rotated strategy A: ${out.join(", ")} to ${to.join(", ")}`,
           text: `Sell all your ${list(sells.map(s => s.t))} (${usd(amt)}): ${why}. Buy ${buys.map(b => `${usd(b.usd)} of ${b.opts[0]}`).join(" and ")}.`,
           sells, buys };
       }
     }
     const movable = allOf(US_LISTED);
     if (usNow > US_MOVE && movable.length) {
-      const sells = movable, dest = t => (t === "AVUV" ? "AVGS" : UC[t] || "IUMO");   // MTUM and any VOO go to IUMO, AVUV to AVGS, each sector fund to its Irish twin
+      const sells = movable, dest = t => (t === "AVUV" ? "AVGS" : UC[t] || (t === "MTUM" && A ? UC[A.picks[0]] : "IUMO"));   // MTUM goes into A (if A data is missing: IUMO); any VOO goes to IUMO, AVUV to AVGS, each sector fund to its Irish twin
       const buys = [...new Set(sells.map(s => dest(s.t)))].map(d => ({ opts: [d], usd: sells.filter(s => dest(s.t) === d).reduce((a, s) => a + s.usd, 0) })).filter(b => b.usd > 1);
       const names = sells.map(s => s.t);
       return { kind: "move", head: "Move US-listed funds to Irish ones", note: "Moved US-listed funds to Irish funds",
