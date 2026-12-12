@@ -630,7 +630,13 @@ td.r, th.r { text-align: right; }
   }
   // Which listing of a sector to buy with `amt` US$: the Irish one when the amount is big enough (all are fractional at IBKR,
   // checked against its fractional-share list on 10 Dec 2026, so the ~US$900 share price doesn't matter).
-  const sectTicker = (s, amt) => (amt >= DIRECT_MIN ? UC[s] : s);
+  // Strategy A's sectors stay US-listed until they are worth A_IRISH in total (12 Dec 2026). A swaps ~3.4 sectors a year;
+  // on London each swap costs ~US$3.40 against US$0.70, the Invesco funds charge 0.14% vs 0.08% and London spreads are wider,
+  // which outweighs the ~0.25%/yr dividend-tax saving until about US$50k (alpha/irish_breakeven.py, central case).
+  // Past that, they move to Irish in one batch, which also keeps US-listed holdings under the US$60k estate-tax line.
+  const A_IRISH = 50000;
+  let A_IE = false;          // set in render: A is held in Irish funds (worth >= A_IRISH, or already mostly Irish)
+  const sectTicker = (s, amt) => (A_IE && amt >= DIRECT_MIN ? UC[s] : s);
   const sumOf = (V, ts) => ts.reduce((a, t) => a + (V[t] || 0), 0);   // fund shares; CASH = US$ waiting while the signal is OFF; EF = emergency fund in HK$ (outside the plan)
   let MKT = null;                                                                    // data/market.json
   const fxRate = () => (MKT && +MKT.usdhkd > 0 ? +MKT.usdhkd : 7.8);
@@ -685,6 +691,7 @@ td.r, th.r { text-align: right; }
     const sv = V.AVUV + V.AVGS + V.IB01 + V.CASH;
     const tot = sp + sv, student = ageAt(today()) < S.gradAge;
     const usNow = sumOf(V, US_LISTED);
+    A_IE = sumOf(V, SECT_ALL) >= A_IRISH || sumOf(V, SECT.map(s => UC[s])) > sumOf(V, SECT) + 1;
     // Which listing depends on the size of this month's buy. London trades cost US$1.70 against US$0.35 in New York,
     // so small buys go to MTUM/AVUV and are moved to the Irish funds in one go once they pass US$1,500.
     const monthUsd = payNow(contribAt(ageAt(today()))) / fxRate(), useUS = monthUsd < DIRECT_MIN;
@@ -898,20 +905,21 @@ td.r, th.r { text-align: right; }
     }
     if (A) {                                    // strategy A: a held sector that fell out of the top 5 (or a 4th one) is swapped;
       const drop = SECT.filter(s => secVal(V, s) > 1 && !A.picks.includes(s));   // MTUM (the old momentum half) goes into A too (10 Dec 2026)
-      const old = V.MTUM > 1 ? ["MTUM"] : [], out = [...drop, ...old];
+      const old = ["MTUM", "VOO"].filter(t => V[t] > 1).concat(["VUAA", "IUMO"].filter(t => V[t] >= 100)), out = [...drop, ...old];   // other funds on the 40% side go into A too (12 Dec 2026); London ones only from US$100, below that the US$1.70 sell isn't worth it
       if (out.length) {
         const sells = allOf([...drop.flatMap(s => [s, UC[s]]), ...old]), amt = sells.reduce((a, s) => a + s.usd, 0);
         const add = A.picks.filter(s => secVal(V, s) <= 1), to = add.length ? add : A.picks, each = amt / to.length;
-        const buys = to.map(s => { const t = usNow > US_MOVE ? UC[s] : sectTicker(s, each); return { opts: [t, t === s ? UC[s] : s], usd: each }; });   // a move to Irish is due anyway: skip the US step
-        const why = !drop.length ? "strategy A replaces the old momentum fund"
+        const buys = to.map(s => { const t = sectTicker(s, each); return { opts: [t, t === s ? UC[s] : s], usd: each }; });
+        const why = !drop.length ? `strategy A replaces ${old.length > 1 ? "them" : "it"} on the 40% side`
           : out.length > 1 ? "they are no longer in strategy A" : `${SNAME[drop[0]]} ranks ${A.rank[drop[0]]} of 11 now`;
         return { kind: "rotate", head: `Strategy A: swap ${list(out)} for ${list(to)}`, note: `Rotated strategy A: ${out.join(", ")} to ${to.join(", ")}`,
           text: `Sell all your ${list(sells.map(s => s.t))} (${usd(amt)}): ${why}. Buy ${buys.map(b => `${usd(b.usd)} of ${b.opts[0]}`).join(" and ")}.`,
           sells, buys };
       }
     }
-    const movable = allOf(US_LISTED);
-    if (usNow > US_MOVE && movable.length) {
+    const movable = allOf(A_IE ? US_LISTED : US_LISTED.filter(t => !SECT.includes(t)));   // A's sectors move only once A is Irish
+    const movSum = movable.reduce((a, s) => a + s.usd, 0);
+    if (movable.length && movSum > US_MOVE) {
       const sells = movable, dest = t => (t === "AVUV" ? "AVGS" : UC[t] || (t === "MTUM" && A ? UC[A.picks[0]] : "IUMO"));   // MTUM goes into A (if A data is missing: IUMO); any VOO goes to IUMO, AVUV to AVGS, each sector fund to its Irish twin
       const buys = [...new Set(sells.map(s => dest(s.t)))].map(d => ({ opts: [d], usd: sells.filter(s => dest(s.t) === d).reduce((a, s) => a + s.usd, 0) })).filter(b => b.usd > 1);
       const names = sells.map(s => s.t);
