@@ -144,22 +144,25 @@ td.r, th.r { text-align: right; }
     <form id="setupForm" autocomplete="off" novalidate>
       <h3 class="full">About you</h3>
       <label for="sDob">Date of birth<input id="sDob" type="date"></label>
-      <label for="sGrad">Age you start full-time work<input id="sGrad" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 23"></label>
+      <label for="sGrad">Age you start full-time work<input id="sGrad" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 22"></label>
       <h3 class="full">Saving</h3>
-      <label for="sStudent">Invested a month until then (HK$)<input id="sStudent" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1200"></label>
-      <label for="sMonthly">Invested a month after that (HK$)<input id="sMonthly" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 25000"></label>
+      <label for="sStudent">Invested a month until then (HK$)<input id="sStudent" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 1000"></label>
+      <label for="sMonthly">Invested a month after that (HK$)<input id="sMonthly" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 15000"></label>
       <label for="sLiving">Living costs a month now (HK$)<input id="sLiving" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 10000"></label>
       <h3 class="full">Retirement</h3>
-      <label for="sIncome">Monthly income you want in retirement (today's HK$)<input id="sIncome" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 30000"></label>
+      <label for="sIncome">Monthly income you want in retirement (today's HK$)<input id="sIncome" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 20000"></label>
       <p class="full small" id="sTargetNote"></p>
       <h3 class="full">What you own now (shares in IBKR)</h3>
-      <label for="shIUMO">IUMO<input id="shIUMO" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvIUMO">—</span></label>
-      <label for="shMTUM">MTUM<input id="shMTUM" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvMTUM">—</span></label>
-      <label for="shVUAA">VUAA, already owned<input id="shVUAA" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvVUAA">—</span></label>
-      <label for="shVOO">VOO, already owned<input id="shVOO" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvVOO">—</span></label>
       <label for="shAVUV">AVUV<input id="shAVUV" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvAVUV">—</span></label>
       <label for="shAVGS">AVGS<input id="shAVGS" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvAVGS">—</span></label>
-      <label for="shIB01">IB01, parked<input id="shIB01" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvIB01">—</span></label>
+      <details class="full" id="sSectBox"><summary class="small">Sector funds (strategy A)</summary><div id="sSect" class="sectgrid"></div></details>
+      <details class="full" id="sOtherBox"><summary class="small">Other funds you may already own</summary><div class="sectgrid">
+      <label for="shIUMO">IUMO<input id="shIUMO" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvIUMO">—</span></label>
+      <label for="shMTUM">MTUM<input id="shMTUM" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvMTUM">—</span></label>
+      <label for="shVUAA">VUAA<input id="shVUAA" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvVUAA">—</span></label>
+      <label for="shVOO">VOO<input id="shVOO" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvVOO">—</span></label>
+      <label for="shIB01">IB01 (T-bills)<input id="shIB01" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvIB01">—</span></label>
+      </div></details>
       <label for="shCASH">Cash waiting (US$)<input id="shCASH" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvCASH">—</span></label><label for="shEF">Emergency fund (HK$, bank or IB01)<input id="shEF" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="hint" id="shvEF">—</span></label>
       <p class="full small" id="sHoldNote"></p>
       <div class="btnrow"><button type="submit" id="setupGo">Start my plan</button><button type="button" class="ghost" id="setupCancel" hidden>Cancel</button></div>
@@ -292,13 +295,15 @@ td.r, th.r { text-align: right; }
 <script>
 (() => {
   // ageDate = the day the plan started; age = your age that day (worked out from dob)
-  const DEFAULTS = { dob: "2008-09-12", ageDate: "2026-09-12", age: 18, gradAge: 23, studentMonthly: 1200, monthly: 25000, living: 10000,
-                     retireIncome: 27500, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 60 };
+  // Neutral placeholders only: nobody's real numbers live in this public file. Each person's own figures are entered
+  // in the first-run setup and saved on their device.
+  const DEFAULTS = { dob: "2000-01-01", ageDate: "2026-01-01", age: 26, gradAge: 22, studentMonthly: 1000, monthly: 10000, living: 10000,
+                     retireIncome: 20000, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 60 };
   let S = { ...DEFAULTS };
   let checkins = [];
   let db = null, canWrite = true;
   const YR = 365.25 * 864e5;
-  const SWR = 4, RET = 6, SV = 60;   // fixed: 4% withdrawals, 6% a year after inflation, 60% small value (filtered) / 40% momentum (strategy A from Dec 2026; IUMO, MTUM, VUAA, VOO already owned are kept)
+  const SWR = 4, RET = 6, SV = 60;   // fixed: 4% withdrawals, 6% a year after inflation, 60% small value / 40% strategy A
   const futInfl = () => (MKT && MKT.cpi && isFinite(MKT.cpi.avg20) ? MKT.cpi.avg20 : 2.5);   // future inflation = Hong Kong's 20-year average
   function norm(raw) {
     raw = raw || {};
@@ -595,8 +600,7 @@ td.r, th.r { text-align: right; }
   let HOLD = { IUMO: 0, MTUM: 0, VUAA: 0, VOO: 0, AVUV: 0, AVGS: 0, IB01: 0, CASH: 0, EF: 0 };
   // The 40% side (decided 9 Dec 2026): new money goes to strategy A, the 3 sectors with the strongest 12-month momentum
   // (skipping the latest month), keeping a sector you hold while it stays in the top 5. Small buys use the US-listed SPDR
-  // funds; bigger ones the Invesco Irish versions (same indices). IUMO, MTUM, VUAA and VOO already owned are kept, count
-  // toward the 40%, and VUAA/VOO are the first sold whenever money has to come out of that side.
+  // funds until A is worth A_IRISH, then the Invesco Irish versions (same indices). Any other fund on the 40% side is swapped into A.
   const SECT = ["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"];
   const UC = { XLB: "XLBS", XLC: "XLCS", XLE: "XLES", XLF: "XLFS", XLI: "XLIS", XLK: "XLKS", XLP: "XLPS", XLRE: "XRES", XLU: "XLUS", XLV: "XLVS", XLY: "XLYS" };
   const SNAME = { XLB: "materials", XLC: "communication", XLE: "energy", XLF: "financials", XLI: "industrials", XLK: "technology", XLP: "consumer staples", XLRE: "real estate", XLU: "utilities", XLV: "health care", XLY: "consumer discretionary" };
@@ -610,6 +614,14 @@ td.r, th.r { text-align: right; }
       const i = document.createElement("input"); i.id = "h" + t; i.type = "number"; i.min = "0"; i.step = "any"; i.inputMode = "decimal"; i.placeholder = "0";
       const h = document.createElement("span"); h.className = "hint"; h.id = "v" + t; h.textContent = "—";
       l.append(i, h); box.appendChild(l);
+    });
+    const sbox = $("sSect");                                         // the same funds in the first-run setup
+    if (sbox) SECT_ALL.forEach(t => {
+      const s = UC[t] ? t : SECT.find(x => UC[x] === t);
+      const l = document.createElement("label"); l.htmlFor = "sh" + t; l.textContent = `${t} (${SNAME[s]}${UC[t] ? ", US-listed" : ", Irish"})`;
+      const i = document.createElement("input"); i.id = "sh" + t; i.type = "number"; i.min = "0"; i.step = "any"; i.inputMode = "decimal"; i.placeholder = "0";
+      const h = document.createElement("span"); h.className = "hint"; h.id = "shv" + t; h.textContent = "—";
+      l.append(i, h); sbox.appendChild(l);
     });
     const sel = $("bfFund");
     if (sel) SECT_ALL.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = `${t} (strategy A)`; sel.appendChild(o); });
@@ -682,7 +694,7 @@ td.r, th.r { text-align: right; }
     db.doc("plan/settings").set(S).finally(() => { filterSaving = false; renderBuy(); });
   }
   const DIRECT_MIN = 800;   // US$: below this, a London trade's US$1.70 costs more than buying in New York and moving later
-  const holdHint = (t, V) => t === "EF" ? "Not part of the plan" : t === "CASH" ? (synced() ? `Worked out from IBKR: ${usd2(V.CASH)}` : V.CASH > 0 ? "Goes into small value when the signal is ON" : "Only used while the signal is OFF")
+  const holdHint = (t, V) => t === "EF" ? "Not part of the plan" : t === "CASH" ? (synced() ? `Worked out from IBKR: ${usd2(V.CASH)}` : V.CASH > 0 ? "Goes into small value with the next task" : "US$ in IBKR not invested yet")
     : isFinite(px(t)) ? `${usd2(V[t])} · ${usd2(px(t))} each` : (MKT ? "no price today" : "loading price…");
   function fillHoldForm() { for (const id in H_IDS) { const inp = $(id); if (document.activeElement !== inp) inp.value = HOLD[H_IDS[id]] ? HOLD[H_IDS[id]] : ""; } }
   function renderBuy() {
@@ -1021,7 +1033,7 @@ td.r, th.r { text-align: right; }
   function readSetup() {
     const s = { ...S }, missing = [];
     for (const id in SF) { const v = $(id).value; if (v === "" || (id !== "sDob" && !isFinite(Number(v)))) { missing.push(id); s[SF[id]] = undefined; } else s[SF[id]] = id === "sDob" ? v : Number(v); }
-    const sh = {}; for (const [t] of Object.entries(HOLD)) sh[t] = Math.max(0, Number($("sh" + t).value || 0));
+    const sh = {}; for (const [t] of Object.entries(HOLD)) sh[t] = $("sh" + t) ? Math.max(0, Number($("sh" + t).value || 0)) : 0;
     return { s, sh, missing };
   }
   function setupNotes() {
@@ -1029,13 +1041,13 @@ td.r, th.r { text-align: right; }
     $("sTargetNote").textContent = s.retireIncome > 0
       ? `Target: ${hk(n.target)} in today's money.` : "Enter a retirement income.";
     const V = vals(sh), tot = planUsd(V);
-    for (const t in HOLD) $("shv" + t).textContent = t === "EF" || t === "CASH" ? holdHint(t, V) : isFinite(px(t)) ? (sh[t] > 0 ? `${usd2(V[t])} · ${usd2(px(t))} each` : `${usd2(px(t))} each`) : (MKT ? "no price today" : "loading price…");
+    for (const t in HOLD) if ($("shv" + t)) $("shv" + t).textContent = t === "EF" || t === "CASH" ? holdHint(t, V) : isFinite(px(t)) ? (sh[t] > 0 ? `${usd2(V[t])} · ${usd2(px(t))} each` : `${usd2(px(t))} each`) : (MKT ? "no price today" : "loading price…");
     $("sHoldNote").textContent = MKT ? `Starting balance: ${hkFull(tot * fxRate())}.` : "Loading prices…";
   }
   function openSetup(again) {
     setupAgain = again;
     for (const id in SF) $(id).value = hasSaved ? (S[SF[id]] ?? "") : "";      // a brand-new user starts with empty boxes
-    for (const t in HOLD) $("sh" + t).value = HOLD[t] || "";
+    for (const t in HOLD) if ($("sh" + t)) $("sh" + t).value = HOLD[t] || "";
     $("setupCancel").hidden = !again; $("sBkWrap").hidden = again;
     $("setupLede").textContent = again ? "Restarts the plan line from today. History is kept." : "Fill in once. Stays on this device.";
     document.body.classList.add("in-setup"); setupNotes(); window.scrollTo(0, 0);
