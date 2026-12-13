@@ -8,7 +8,7 @@ The app only shows what to do and what happened. This page explains the rules be
 
 ## The plan
 
-- **Split (from 9 Dec 2026):** 60% small value (AVUV now, AVGS once larger), 40% momentum through strategy A. Other funds on the 40% side (MTUM, VOO, and VUAA or IUMO from US$100) are swapped into strategy A's three sectors in equal amounts (a one-time card, from 12 Dec 2026). Below US$100, VUAA or IUMO is kept, because the US$1.70 London sell isn't worth it.
+- **Split:** 60% small value (AVUV now, AVGS once larger), 40% momentum through strategy A. Other funds on the 40% side (MTUM, VOO, and VUAA or IUMO from US$100) are swapped into strategy A's three sectors in equal amounts (a one-time card). Below US$100, VUAA or IUMO is kept, because the US$1.70 London sell isn't worth it.
 - **Strategy A:** each month, rank the 11 US sector funds by their return over the past 12 months, skipping the latest month. Hold 3 of them: any you already hold that still rank in the top 5, topped up with the best-ranked others. When one you hold drops below 5th, the app shows a task to swap it. The ranking comes from the paper test (data/paper_a.json), updated on the first trading days of each month.
   - Small buys use the US-listed SPDR funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY). Bigger ones use the Invesco Irish versions of the same indices (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS). All of them trade in fractions at IBKR, so their share price (about US$450–920) doesn't matter.
   - New momentum money goes to whichever of the 3 is furthest behind.
@@ -17,14 +17,14 @@ The app only shows what to do and what happened. This page explains the rules be
   - Strategy A's sectors stay US-listed (XLK etc.) until they are worth US$50,000 in total. A swaps about 3.4 sectors a year, and on London each swap costs more, the Invesco funds charge 0.14% vs 0.08%, and spreads are wider. Together that outweighs the dividend-tax saving until roughly US$50k (central case, see alpha/irish_breakeven.py). After that, sector buys of US$800 or more use the Invesco Irish funds.
   - The amount rises with Hong Kong inflation once a year from the plan start.
 - **Move to Irish funds:** once AVUV (plus any MTUM or VOO) passes US$1,500, sell it and buy AVGS (any VOO goes to IUMO). Strategy A's US sector funds are left alone until A is worth US$50,000; then they move to their Invesco twins in one batch. That keeps US-listed holdings under the US$60,000 US estate-tax line. Irish funds pay less dividend tax and avoid US estate tax.
-- **Rebalance:** whenever small value drifts outside 50–70% (the signal no longer gates it; tested 10 Dec 2026, gating made no difference). Monthly buys normally keep it inside the band, so this is rare.
+- **Rebalance:** whenever small value drifts outside 50–70% (the signal doesn't gate it; in tests, gating made no difference). Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 
 ## The signal
 
 - **ON** while the S&P 500 **or** AVGS closes above its own 150-day average.
 - **OFF** only when **both** close below their 150-day averages for two closes in a row. It turns back ON when either is above for two closes.
-- **Crash protection is off (decided 10 Dec 2026).** The signal is still worked out, shown in the tracker and sent as an alert, as a read on the market trend, but nothing is sold when it turns OFF, and rebalancing ignores it. In the backtests, switching to IB01 cost more than it saved while building up to financial independence; its benefit is near the finish line.
+- **Crash protection is off.** The signal is still worked out, shown in the tracker and sent as an alert, as a read on the market trend, but nothing is sold when it turns OFF, and rebalancing ignores it. In the backtests, switching to IB01 cost more than it saved while building up to financial independence; its benefit is near the finish line.
 - **Never sell in a crash.** Without the filter, falls of about 50% are possible. Keep buying as the tracker shows.
 - **Turning it back on:** when the plan reaches 60% of the FI target, the tracker says so. Then the filter goes back on (OFF: sell AVUV/AVGS and buy IB01; ON again: buy back small value) and 1 to 2 years of spending is built up in IB01, to protect the years just before FI.
 - Alerts go to your phone (ntfy) and email (a GitHub issue) when the signal flips, plus a reminder before each month's buy.
@@ -68,7 +68,7 @@ This is a planning aid, not financial advice.
 
 ## Paper test: industry momentum (pretend money)
 
-Strategy A is now part of the plan (from Dec 2026), and the paper test keeps running alongside it as a check, with pretend
+Strategy A is part of the plan, and the paper test keeps running alongside it as a check, with pretend
 money only. Each month, `scripts/paper_a.py` ranks the 11 SPDR sector ETFs by their return over the past 12 months (skipping
 the latest month) and "buys" at the close of the month's first trading day, tracking two versions against simply holding VOO:
 plain A (always the top 3) and the top-5 rule the plan uses (keep a held sector while it ranks in the top 5). Costs are
