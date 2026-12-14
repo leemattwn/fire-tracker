@@ -1,4 +1,4 @@
-name: tmp fetch Ken French industry data
+name: tmp fetch Ken French E/P data
 on:
   push:
     branches: [tmp-kf-industry]
@@ -12,7 +12,9 @@ jobs:
       - run: |
           mkdir -p kf && cd kf
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
-          curl -fsSL -A "Mozilla/5.0" -o i12.zip $B/12_Industry_Portfolios_CSV.zip
-          unzip -o i12.zip && rm i12.zip && ls -la
+          for f in 6_Portfolios_ME_EP_2x3 Portfolios_Formed_on_E-P; do
+            curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip
+          done
+          ls -la
           cd .. && git config user.name bot && git config user.email bot@x
-          git add kf && git commit -m "data" && git push
+          git add kf && git commit -m "data: E/P" && git push
