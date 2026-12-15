@@ -12,9 +12,9 @@ jobs:
       - run: |
           mkdir -p kf && cd kf
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
-          for f in 6_Portfolios_ME_EP_2x3 Portfolios_Formed_on_E-P; do
+          for f in 32_Portfolios_ME_BEME_OP_2x4x4 F-F_Research_Data_5_Factors_2x3; do
             curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip
           done
           ls -la
           cd .. && git config user.name bot && git config user.email bot@x
-          git add kf && git commit -m "data: E/P" && git push
+          git add kf && git commit -m "data: 3-way size value profitability" && git push
