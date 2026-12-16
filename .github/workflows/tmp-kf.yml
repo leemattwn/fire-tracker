@@ -1,4 +1,4 @@
-name: tmp fetch Ken French E/P data
+name: tmp fetch Ken French country data
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,11 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p kf && cd kf
-          B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
-          for f in 32_Portfolios_ME_BEME_OP_2x4x4 F-F_Research_Data_5_Factors_2x3; do
-            curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip
-          done
-          ls -la
+          mkdir -p kfc && cd kfc
+          B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french
+          curl -fsSL -A "Mozilla/5.0" -o lib.html $B/data_library.html
+          grep -o 'ftp/[^"]*_CSV\.zip' lib.html | sort -u > all_links.txt
+          grep -iE 'Australia|Austria|Belgium|Canada|Denmark|Finland|France|Germany|Hong_?Kong|Ireland|Italy|Japan|Netherlands|New_?Zealand|Norway|Singapore|Spain|Sweden|Switzerland|U\.?K|United_Kingdom|Country' all_links.txt > country_links.txt || true
+          cat country_links.txt
+          while read f; do curl -fsSL -A "Mozilla/5.0" -o x.zip "$B/$f" && unzip -o -q x.zip && rm x.zip; done < country_links.txt
+          rm -f lib.html; ls -la
           cd .. && git config user.name bot && git config user.email bot@x
-          git add kf && git commit -m "data: 3-way size value profitability" && git push
+          git add kfc && git commit -m "data: country portfolios" && git push
