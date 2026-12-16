@@ -1,4 +1,4 @@
-name: tmp fetch Ken French country data
+name: tmp fetch SPDR sector history
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,22 +10,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p kfc && cd kfc
-          B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french
-          curl -fsSL -A "Mozilla/5.0" -o lib.html $B/data_library.html
-          grep -oiE 'href="[^"]+"' lib.html | sed 's/href="//I; s/"$//' | sort -u > hrefs.txt
-          grep -iE 'ntl|ountr|nternational' hrefs.txt > sub.txt || true
-          : > zips.txt
-          while read h; do
-            case "$h" in http*) u="$h";; *) u="$B/$h";; esac
-            if echo "$h" | grep -qi '\.zip$'; then echo "$u" >> zips.txt; continue; fi
-            curl -fsSL -A "Mozilla/5.0" "$u" -o p.html || continue
-            d=$(dirname "$u")
-            grep -oiE 'href="[^"]+\.zip"' p.html | sed 's/href="//I; s/"$//' | while read z; do case "$z" in http*) echo "$z";; ../*) echo "$B/${z#../}";; *) echo "$d/$z";; esac; done >> zips.txt
-          done < sub.txt
-          sort -u zips.txt -o zips.txt; cat sub.txt; cat zips.txt
-          grep -iE 'Country|Countr|Australia|Japan_Country|UK_|France|Germany|Canada' zips.txt | grep -viE 'daily' > get.txt || true
-          while read u; do curl -fsSL -A "Mozilla/5.0" -o x.zip "$u" && unzip -o -q x.zip && rm x.zip; done < get.txt
-          rm -f lib.html p.html; ls -la
-          cd .. && git config user.name bot && git config user.email bot@x
-          git add kfc && git commit -m "data: country portfolios v2" && git push
+          mkdir -p spdr
+          python3 - <<'PY'
+          import json, urllib.request, csv, time
+          T = ["XLB","XLC","XLE","XLF","XLI","XLK","XLP","XLRE","XLU","XLV","XLY","SPY"]
+          for t in T:
+              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=900000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
+              req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
+              d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
+              ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
+              with open(f"spdr/{t}.csv", "w", newline="") as f:
+                  w = csv.writer(f); w.writerow(["date", "adjclose", "close"])
+                  for a, b, c in zip(ts, adj, cl):
+                      if b is not None: w.writerow([time.strftime("%Y-%m-%d", time.gmtime(a)), b, c])
+              print(t, len(ts)); time.sleep(1)
+          PY
+          git config user.name bot && git config user.email bot@x
+          git add spdr && git commit -m "data: spdr sectors" && git push
