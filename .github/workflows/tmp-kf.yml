@@ -1,4 +1,4 @@
-name: tmp fetch small value fund history
+name: tmp fetch momentum fund history
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,20 +10,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p scv
+          mkdir -p mom
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          T = ["DFSVX","IJS","VBR","AVUV","DFSV","SPY"]
+          T = ["MTUM","IUMO.L","SPY"]
           for t in T:
               u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=700000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
               ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
-              with open(f"scv/{t}.csv", "w", newline="") as f:
+              with open(f"mom/{t}.csv", "w", newline="") as f:
                   w = csv.writer(f); w.writerow(["date", "adjclose", "close"])
                   for a, b, c in zip(ts, adj, cl):
                       if b is not None: w.writerow([time.strftime("%Y-%m-%d", time.gmtime(a)), b, c])
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add scv && git commit -m "data: scv funds" && git push
+          git add mom && git commit -m "data: momentum funds" && git push
