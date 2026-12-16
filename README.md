@@ -18,6 +18,7 @@ The app only shows what to do and what happened. This page explains the rules be
   - All of these trade in fractions at IBKR.
 - **Monthly buy (the 15th):** the whole amount goes to whichever side is below its target. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date. The amount rises with Hong Kong inflation once a year from the plan start.
 - **Move to Irish funds:** once AVUV passes US$1,500, sell it and buy AVGS. Once A is worth US$50,000, its US sector funds move to their Invesco twins in one batch. This keeps US-listed holdings under the US$60,000 US estate-tax line, and Irish funds pay less dividend tax.
+- **Cash waiting in IBKR:** cash beyond this month's buy (for example after selling a fund) gets its own task: it tops up whichever side is below target, split across A's sectors so they stay even. It is not treated as small value. Orders under US$50 are folded into the other side.
 - **Rebalance:** whenever small value drifts outside 50–70%. Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
 
