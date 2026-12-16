@@ -1,0 +1,6 @@
+Data_Library/int_country_port_formed.html
+ftp/F-F_International_Countries.zip
+ftp/F-F_International_Countries_Wout_Div.zip
+ftp/F-F_International_Indices.zip
+ftp/F-F_International_Indices_Wout_Div.zip
+http://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html#International
