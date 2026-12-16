@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-16T02:58:23+00:00",
+ "updated": "2026-12-16T07:47:22+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
   "rule": "sp_or_avgs_150",
-  "date": "2026-12-15",
-  "close": 6893.46,
-  "sma150": 7538.07,
+  "date": "2026-12-14",
+  "close": 6984.58,
+  "sma150": 7541.45,
   "sp_above": false,
   "avgs_close": 26.345,
   "avgs_sma150": 28.4846,
@@ -259,7 +259,7 @@
    }
   ]
  },
- "usdhkd": 7.8329,
+ "usdhkd": 7.8333,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
