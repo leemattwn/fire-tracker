@@ -13,10 +13,19 @@ jobs:
           mkdir -p kfc && cd kfc
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french
           curl -fsSL -A "Mozilla/5.0" -o lib.html $B/data_library.html
-          grep -o 'ftp/[^"]*_CSV\.zip' lib.html | sort -u > all_links.txt
-          grep -iE 'Australia|Austria|Belgium|Canada|Denmark|Finland|France|Germany|Hong_?Kong|Ireland|Italy|Japan|Netherlands|New_?Zealand|Norway|Singapore|Spain|Sweden|Switzerland|U\.?K|United_Kingdom|Country' all_links.txt > country_links.txt || true
-          cat country_links.txt
-          while read f; do curl -fsSL -A "Mozilla/5.0" -o x.zip "$B/$f" && unzip -o -q x.zip && rm x.zip; done < country_links.txt
-          rm -f lib.html; ls -la
+          grep -oiE 'href="[^"]+"' lib.html | sed 's/href="//I; s/"$//' | sort -u > hrefs.txt
+          grep -iE 'ntl|ountr|nternational' hrefs.txt > sub.txt || true
+          : > zips.txt
+          while read h; do
+            case "$h" in http*) u="$h";; *) u="$B/$h";; esac
+            if echo "$h" | grep -qi '\.zip$'; then echo "$u" >> zips.txt; continue; fi
+            curl -fsSL -A "Mozilla/5.0" "$u" -o p.html || continue
+            d=$(dirname "$u")
+            grep -oiE 'href="[^"]+\.zip"' p.html | sed 's/href="//I; s/"$//' | while read z; do case "$z" in http*) echo "$z";; ../*) echo "$B/${z#../}";; *) echo "$d/$z";; esac; done >> zips.txt
+          done < sub.txt
+          sort -u zips.txt -o zips.txt; cat sub.txt; cat zips.txt
+          grep -iE 'Country|Countr|Australia|Japan_Country|UK_|France|Germany|Canada' zips.txt | grep -viE 'daily' > get.txt || true
+          while read u; do curl -fsSL -A "Mozilla/5.0" -o x.zip "$u" && unzip -o -q x.zip && rm x.zip; done < get.txt
+          rm -f lib.html p.html; ls -la
           cd .. && git config user.name bot && git config user.email bot@x
-          git add kfc && git commit -m "data: country portfolios" && git push
+          git add kfc && git commit -m "data: country portfolios v2" && git push
