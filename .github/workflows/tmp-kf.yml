@@ -1,4 +1,4 @@
-name: tmp fetch brk history
+name: tmp fetch Ken French momentum factor
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,20 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p brk
-          python3 - <<'PY'
-          import json, urllib.request, csv, time
-          T = ["BRK-B"]
-          for t in T:
-              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=500000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
-              req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-              d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
-              ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
-              with open(f"brk/{t}.csv", "w", newline="") as f:
-                  w = csv.writer(f); w.writerow(["date", "adjclose", "close"])
-                  for a, b, c in zip(ts, adj, cl):
-                      if b is not None: w.writerow([time.strftime("%Y-%m-%d", time.gmtime(a)), b, c])
-              print(t, len(ts)); time.sleep(1)
-          PY
-          git config user.name bot && git config user.email bot@x
-          git add brk && git commit -m "data: brk" && git push
+          mkdir -p kf && cd kf
+          B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
+          for f in F-F_Momentum_Factor; do curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip; done
+          ls -la; cd .. && git config user.name bot && git config user.email bot@x
+          git add kf && git commit -m "data: momentum factor" && git push
