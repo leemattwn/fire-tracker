@@ -16,11 +16,11 @@ The app only shows what to do and what happened. This page explains the rules be
   - Small value: AVUV (US-listed) for buys under US$800, AVGS (Irish) for bigger ones.
   - Strategy A: the US-listed SPDR sector funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY) until A is worth US$50,000 in total. After that, buys of US$800 or more use the Invesco Irish versions (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS). A swaps about 3.4 sectors a year, and below about US$50k the extra London costs (US$1.70 vs US$0.35 a trade, 0.14% vs 0.08% fund fee, wider spreads) outweigh the Irish funds' dividend-tax saving.
   - All of these trade in fractions at IBKR.
-- **Monthly buy (the 15th):** the whole amount goes to whichever side is below its target. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date. The amount rises with Hong Kong inflation once a year from the plan start.
+- **Monthly buy (the 15th):** up to US$600, the whole amount goes to the one fund that is furthest behind (small value if it is below 60%, otherwise the A sector you hold least). Above US$600 it is split: small value gets what brings it back toward 60%, and the rest goes to A's three sectors, the least-held first, so they end level. No order is under US$200, a tiny one is folded into the next order, and once A is held in Irish funds each sector order is at least US$800. Anything that can't be balanced this month is balanced by next month's buy. "I bought it" then shows one row per order. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date. The amount rises with Hong Kong inflation once a year from the plan start.
 - **Move to Irish funds:** once AVUV passes US$1,500, sell it and buy AVGS. Once A is worth US$50,000, its US sector funds move to their Invesco twins in one batch. This keeps US-listed holdings under the US$60,000 US estate-tax line, and Irish funds pay less dividend tax.
 - **Cash waiting in IBKR:** cash beyond this month's buy (for example after selling a fund) gets its own task: it tops up whichever side is below target, split across A's sectors so they stay even. It is not treated as small value. Orders under US$50 are folded into the other side.
 - **Rebalance:** whenever small value drifts outside 50–70%. Monthly buys normally keep it inside the band, so this is rare.
-- **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan.
+- **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan. The plan line, the FI age and the chart all pause during those months (nothing is added to the plan), and the chart marks where the fund is full and investing starts.
 
 ## The signal
 
@@ -42,7 +42,7 @@ The app only shows what to do and what happened. This page explains the rules be
 
 - **Target** = monthly retirement income × 12 ÷ 4%, in today's money. It rises with inflation, so the app also shows it in future dollars.
 - **Projection:** 6% a year after inflation (bad 4%, good 8%), starting from your latest balance. Future inflation is assumed to be Hong Kong's 20-year average CPI. Past inflation uses the actual CPI.
-- **Plan says by now:** where the plan expected you to be today. It assumes each month's buy happens on the 15th.
+- **Plan says by now:** where the plan expected you to be today. It assumes each month's buy happens on the 15th, and that the first months of work go to the emergency fund (less what you already held when the plan started), not into the plan.
 - **Monthly check-in:** each time you open the app, it saves this month's balance (shares × latest prices, in HK$). The last one each month stays. The chart's past line is made of these check-ins.
 - **History:** every buy, strategy A swap, rebalance and move to Irish funds, on the day it happened, with your balance right after.
 - **Share splits:** when a fund splits, the app multiplies your saved shares once, so the split doesn't look like a crash. If your shares were saved after the split day (you may have already typed IBKR's new number), it asks first instead.

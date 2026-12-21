@@ -222,6 +222,11 @@ td.r, th.r { text-align: right; }
       <p class="full hint" id="bfHint"></p>
       <div class="btnrow"><button type="submit">Add to my holdings</button><button type="button" class="ghost" id="bfCancel">Cancel</button></div>
     </form>
+    <form id="mbForm" class="boughtform" autocomplete="off" hidden>
+      <div class="full" id="mbRows" style="display:flex;flex-direction:column;gap:10px"></div>
+      <p class="full hint">Enter the exact shares from each IBKR confirmation. Leave a row at 0 if you skipped it: next month's buy will make up the difference.</p>
+      <div class="btnrow"><button type="submit">Add to my holdings</button><button type="button" class="ghost" id="mbCancel">Cancel</button></div>
+    </form>
     <p class="status" id="hStatus" role="status"></p>
     <div class="ibkr" id="ibkrBox">
       <p class="small" id="ibkrStatus">IBKR sync: not connected. Your holdings come from “I bought it”.</p>
@@ -298,7 +303,7 @@ td.r, th.r { text-align: right; }
   // Neutral placeholders only: nobody's real numbers live in this public file. Each person's own figures are entered
   // in the first-run setup and saved on their device.
   const DEFAULTS = { dob: "2000-01-01", ageDate: "2026-01-01", age: 26, gradAge: 22, studentMonthly: 1000, monthly: 10000, living: 10000,
-                     retireIncome: 20000, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 60 };
+                     retireIncome: 20000, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 60, efStart: 0 };   // efStart: HK$ already in your emergency fund on the plan's start day
   let S = { ...DEFAULTS };
   let checkins = [];
   let db = null, canWrite = true;
@@ -353,10 +358,24 @@ td.r, th.r { text-align: right; }
   }
   const addYears = (d, n) => { const x = new Date(d); x.setFullYear(x.getFullYear() + n); return x.toISOString().slice(0, 10); };
   const payNow = real => Math.round(real * inflFactor(S.ageDate, addYears(S.ageDate, yearsIn())) / 100) * 100;
-  function path(startAge, startBal, rPct, untilAge) {
-    const rm = Math.pow(1 + rPct / 100, 1 / 12) - 1; const pts = [[startAge, startBal]];
+  // The first months of work go to the emergency fund (6 months of living costs, less what you already hold), not to the plan.
+  // Each of those months the whole payment goes into savings, exactly as the buy card says, so the plan adds nothing in them.
+  const efTarget = () => 6 * S.living;                                                // today's money
+  function planPay(efHave) {                                                          // f(age) = what goes into the plan that month; call it once a month, in order
+    let left = Math.max(0, efTarget() - (efHave || 0));
+    return a => { if (a < S.gradAge) return S.studentMonthly; if (left > 1e-9 && S.monthly > 0) { left -= S.monthly; return 0; } return S.monthly; };
+  }
+  // Age at which the emergency fund is full (null if it already is): whole months, from the start of work or from now if you already work.
+  function efDoneAge(fromAge, efHave) {
+    const left = Math.max(0, efTarget() - (efHave || 0));
+    return left > 1e-9 && S.monthly > 0 ? Math.max(fromAge, S.gradAge) + Math.ceil(left / S.monthly - 1e-9) / 12 : null;
+  }
+  const efPhaseAt = d => { const e = efDoneAge(S.age, S.efStart), a = ageAt(d); return e != null && a >= Math.max(S.age, S.gradAge) && a < e; };
+  const efRealNow = () => (+HOLD.EF || 0) / inflFactor(S.ageDate, today());           // your emergency fund now, in the plan's money
+  function path(startAge, startBal, rPct, untilAge, efHave = S.efStart) {
+    const rm = Math.pow(1 + rPct / 100, 1 / 12) - 1, pay = planPay(efHave), pts = [[startAge, startBal]];
     let a = startAge, b = startBal;
-    while (a < untilAge - 1e-9) { b = b * (1 + rm) + contribAt(a); a += 1 / 12; pts.push([a, b]); }
+    while (a < untilAge - 1e-9) { b = b * (1 + rm) + pay(a); a += 1 / 12; pts.push([a, b]); }
     return pts;
   }
   function valueAt(rPct, age) { const p = path(S.age, S.startBalance, rPct, age); return p[p.length - 1][1]; }
@@ -364,17 +383,18 @@ td.r, th.r { text-align: right; }
   // started. (The month-step path above would count this month's buy as soon as any time had passed.)
   function planAt(d) {
     const m = Math.pow(1 + S.realReturn / 100, 1 / 12) - 1, MON = YR / 12, end = new Date(d), s = new Date(S.ageDate);
+    const pay = planPay(S.efStart);
     let b = S.startBalance, last = s, next = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + (s.getUTCDate() >= 15 ? 1 : 0), 15));
     while (next <= end) {
-      b = b * Math.pow(1 + m, (next - last) / MON) + contribAt(ageAt(next.toISOString().slice(0, 10)));
+      b = b * Math.pow(1 + m, (next - last) / MON) + pay(ageAt(next.toISOString().slice(0, 10)));
       last = next; next = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 15));
     }
     return b * Math.pow(1 + m, Math.max(0, end - last) / MON);
   }
-  function fiAge(startAge, startBal, rPct) {
-    const rm = Math.pow(1 + rPct / 100, 1 / 12) - 1; let a = startAge, b = startBal;
+  function fiAge(startAge, startBal, rPct, efHave = S.efStart) {
+    const rm = Math.pow(1 + rPct / 100, 1 / 12) - 1, pay = planPay(efHave); let a = startAge, b = startBal;
     if (b >= S.target) return a;
-    while (a < 90) { b = b * (1 + rm) + contribAt(a); a += 1 / 12; if (b >= S.target) return a; }
+    while (a < 90) { b = b * (1 + rm) + pay(a); a += 1 / 12; if (b >= S.target) return a; }
     return Infinity;
   }
   const realOf = c => c.balance / inflFactor(S.ageDate, c.date);                    // deflation counts too
@@ -406,8 +426,8 @@ td.r, th.r { text-align: right; }
     $("sPlan").textContent = hkFull(plan);
     const gap = bal - plan, el = $("sGap");
     if (plan <= 0) { el.className = "pill"; el.textContent = "plan just started"; }
-    else { el.className = "pill " + (gap >= 0 ? "ahead" : "behind"); el.textContent = `${gap >= 0 ? "ahead by" : "behind by"} ${hkFull(Math.abs(gap))} (${gap >= 0 ? "+" : "−"}${Math.abs(gap / plan * 100).toFixed(0)}%)`; }
-    const fa = fiAge(a, real, S.realReturn);
+    else { el.className = "pill " + (gap >= 0 ? "ahead" : "behind"); el.textContent = `${gap >= 0 ? "ahead by" : "behind by"} ${hkFull(Math.abs(gap))} (${gap >= 0 ? "+" : "−"}${Math.abs(gap / plan * 100).toFixed(0)}%)` + (efPhaseAt(latest.date) ? " · building emergency fund" : ""); }
+    const fa = fiAge(a, real, S.realReturn, efRealNow());
     $("sFi").textContent = isFinite(fa) ? fa.toFixed(1) : "90+";
     $("sFiSub").textContent = isFinite(fa) ? `at ${RET}% after inflation` : "raise the monthly amount";
     drawProgress(real / S.target); fitStats();
@@ -423,9 +443,10 @@ td.r, th.r { text-align: right; }
     const W = Math.max(300, box.clientWidth), H = 340, m = { l: 64, r: 16, t: 14, b: 34 };
     const last = checkins.length ? checkins[checkins.length - 1] : null;
     const a0 = last ? ageAt(last.date) : S.age, b0 = last ? realOf(last) : S.startBalance;
-    let start = Math.min(S.age, a0); const fa = fiAge(a0, b0, RET), fa4 = fiAge(a0, b0, 4);
+    const efH = last ? efRealNow() : S.efStart, efEnd = efDoneAge(a0, efH);
+    let start = Math.min(S.age, a0); const fa = fiAge(a0, b0, RET, efH), fa4 = fiAge(a0, b0, 4, efH);
     let end = Math.max(a0 + 5, Math.ceil(Math.min(70, isFinite(fa4) ? fa4 : isFinite(fa) ? fa + 8 : 65)) + 1);
-    const fan = [4, RET, 8].map(r => ({ r, pts: path(a0, b0, r, end).map(([a, v]) => [a, v * nomAt(a)]) }));
+    const fan = [4, RET, 8].map(r => ({ r, pts: path(a0, b0, r, end, efH).map(([a, v]) => [a, v * nomAt(a)]) }));
     const pastPts = checkins.map(c => [ageAt(c.date), c.balance, c.date, true]);   // one point a month: your monthly check-ins
     const main = fan[1], hist = checkins.map(c => [ageAt(c.date), c.balance]);
     const yMax = Math.max(main.pts[main.pts.length - 1][1] * 1.05, ...pastPts.map(p => p[1] * 1.1), 1);
@@ -442,9 +463,9 @@ td.r, th.r { text-align: right; }
     const xs = (end - start) > 20 ? 5 : 2;
     for (let a = Math.ceil(start / xs) * xs; a <= end; a += xs) { const t = el("text", { x: x(a), y: H - 12, "text-anchor": "middle", "font-size": 11, fill: C("--muted"), "font-family": "IBM Plex Mono, monospace" }, svg); t.textContent = a; }
     { const xl = el("text", { x: W - m.r, y: H - 12, "text-anchor": "end", "font-size": 11, fill: C("--muted") }, svg); xl.textContent = "age"; }
-    [[a0, "now"], [S.gradAge, "work"]].forEach(([a, lab]) => { if (a > start + 0.3 && a < end) {
+    [[a0, "now", 10], [S.gradAge, "work", 10], [efEnd, "emergency fund full", 24]].forEach(([a, lab, dy]) => { if (a != null && a > start + 0.3 && a < end) {
       el("line", { x1: x(a), x2: x(a), y1: m.t, y2: H - m.b, stroke: C("--line"), "stroke-width": 1, "stroke-dasharray": "3 3" }, svg);
-      const t = el("text", { x: x(a) + 4, y: m.t + 10, "font-size": 11, fill: C("--muted") }, svg); t.textContent = lab; } });
+      const t = el("text", { x: x(a) + 4, y: m.t + dy, "font-size": 11, fill: C("--muted") }, svg); t.textContent = lab; } });
     fan.forEach(L => {
       const d = L.pts.map((p, i) => (i ? "L" : "M") + x(p[0]).toFixed(1) + "," + y(p[1]).toFixed(1)).join(""), isMain = L === main;
       el("path", { d, fill: "none", stroke: isMain ? C("--accent") : C("--muted"), "stroke-width": isMain ? 2.5 : 1.5, "stroke-dasharray": isMain ? "" : "5 4", "stroke-linejoin": "round", "clip-path": "url(#plotClip)" }, svg);
@@ -553,8 +574,9 @@ td.r, th.r { text-align: right; }
   // ---------- phases ----------
   function renderPhases() {                                   // the plan's one-line summary and target
     const latest = checkins.length ? checkins[checkins.length - 1] : null;
-    const fa = latest ? fiAge(ageAt(latest.date), realOf(latest), S.realReturn) : fiAge(S.age, S.startBalance, S.realReturn);
-    $("planSum").textContent = `Invest ${hkFull(S.studentMonthly)} a month until you're ${S.gradAge}, then ${hkFull(S.monthly)} a month. Retire on ${hkFull(S.retireIncome)} a month.`;
+    const fa = latest ? fiAge(ageAt(latest.date), realOf(latest), S.realReturn, efRealNow()) : fiAge(S.age, S.startBalance, S.realReturn);
+    const efLeft = Math.max(0, efTarget() - (S.efStart || 0)), efMo = S.monthly > 0 ? Math.ceil(efLeft / S.monthly - 1e-9) : 0;
+    $("planSum").textContent = `Invest ${hkFull(S.studentMonthly)} a month until you're ${S.gradAge}, then ${efMo > 0 ? `save ${hkFull(efLeft)} (6 months of living costs) as an emergency fund first, about ${efMo} month${efMo > 1 ? "s" : ""}, before investing ` : "invest "}${hkFull(S.monthly)} a month. Retire on ${hkFull(S.retireIncome)} a month.`;
     const fiNom = isFinite(fa) ? S.target * nomAt(fa) : NaN;
     $("spendNote").textContent = `Target: ${hk(S.target)} in today's money` + (isFinite(fiNom) ? ` (≈ ${hk(fiNom)} by ${dateAtAge(fa).slice(0, 4)}).` : ".");
   }
@@ -697,9 +719,44 @@ td.r, th.r { text-align: right; }
     db.doc("plan/settings").set(S).finally(() => { filterSaving = false; renderBuy(); });
   }
   const DIRECT_MIN = 800;   // US$: below this, a London trade's US$1.70 costs more than buying in New York and moving later
+  const SPLIT_MIN = 600;    // US$: a monthly buy above this is split over several funds (21 Dec 2026)
+  const MIN_ORDER = 200;    // US$: never an order smaller than this (London orders keep DIRECT_MIN)
   const holdHint = (t, V) => t === "EF" ? "Not part of the plan" : t === "CASH" ? (synced() ? `Worked out from IBKR: ${usd2(rawCash())}` : rawCash() > 0 ? "Waiting to be invested" : "US$ in IBKR not invested yet")
     : isFinite(px(t)) ? `${usd2(V[t])} · ${usd2(px(t))} each` : (MKT ? "no price today" : "loading price…");
   function fillHoldForm() { for (const id in H_IDS) { const inp = $(id); if (document.activeElement !== inp) inp.value = HOLD[H_IDS[id]] ? HOLD[H_IDS[id]] : ""; } }
+  // This month's buy as several orders once it is above SPLIT_MIN. Small value gets what brings it to its target share of
+  // (plan + this month's money); the rest goes to strategy A's three sectors, filling the least-held first so they end level.
+  // No order under MIN_ORDER (a tiny one is folded into the next order), and once A is Irish, sector orders are at least DIRECT_MIN.
+  // Whatever can't be balanced this month is balanced by next month's buy, since each month starts again from the holdings.
+  function monthlySplit(V, tot, sp, sv, tgt, A, m) {
+    if (!(m > SPLIT_MIN)) return null;
+    let toSV = Math.min(m, Math.max(0, tgt * (tot + m) - sv)), toA = m - toSV, ord = [];
+    if (A) {
+      const lv = A.picks.map(s => ({ s, v: secVal(V, s) })).sort((x, y) => x.v - y.v), add = {};
+      let lvl = lv[0].v, k = 1, left = toA;
+      while (k <= lv.length) { const next = k < lv.length ? lv[k].v : Infinity, need = (next - lvl) * k;
+        if (need >= left) { lvl += left / k; break; } left -= need; lvl = next; k++; }
+      ord = lv.map(({ s, v }) => ({ k: s, usd: Math.max(0, lvl - v) })).filter(o => o.usd > 0.5);
+      const minA = A_IE ? DIRECT_MIN : MIN_ORDER;
+      while (ord.length > 1) {
+        ord.sort((x, y) => x.usd - y.usd); if (ord[0].usd >= minA) break;
+        const small = ord.shift(); ord[ord.length - 1].usd += small.usd;
+      }
+    } else if (toA > 0.5) ord = [{ k: "LC", usd: toA }];
+    const aTot = ord.reduce((a, o) => a + o.usd, 0);
+    if (toSV > 0.5 && toSV < MIN_ORDER && ord.length) { ord.sort((x, y) => x.usd - y.usd); ord[ord.length - 1].usd += toSV; toSV = 0; }
+    else if (aTot > 0.5 && aTot < MIN_ORDER && toSV > 0.5) { toSV += aTot; ord = []; }
+    const orders = [];
+    if (toSV > 0.5) { const t = toSV >= DIRECT_MIN ? "AVGS" : "AVUV"; orders.push({ k: "SV", usd: toSV, opts: [t, t === "AVUV" ? "AVGS" : "AVUV"] }); }
+    ord.sort((x, y) => y.usd - x.usd).forEach(o => {
+      if (o.k === "LC") { const t = o.usd >= DIRECT_MIN ? "IUMO" : "MTUM"; orders.push({ ...o, opts: [t, t === "MTUM" ? "IUMO" : "MTUM"] }); }
+      else { const t = sectTicker(o.k, o.usd); orders.push({ ...o, opts: [t, t === o.k ? UC[o.k] : o.k] }); }
+    });
+    orders.forEach(o => { o.usd = Math.round(o.usd); });                      // whole dollars; the biggest order absorbs the rounding
+    const big = orders.reduce((b, o) => (o.usd > b.usd ? o : b), orders[0] || { usd: 0 });
+    if (orders.length) big.usd += Math.round(m) - orders.reduce((a, o) => a + o.usd, 0);
+    return orders.length ? orders : null;
+  }
   function renderBuy() {
     const V = vals();
     const sp = sumOf(V, LC);
@@ -731,25 +788,31 @@ td.r, th.r { text-align: right; }
     const A = aTargets(V);
     const aPick = A ? A.picks.slice().sort((a, b) => secVal(V, a) - secVal(V, b) || A.rank[a] - A.rank[b])[0] : null;   // the furthest behind
     const lcCode = aPick ? sectTicker(aPick, monthUsd) : (useUS ? "MTUM" : "IUMO");
-    const code = efFirst ? "EF" : parkSV ? park : svSide ? (useUS ? "AVUV" : "AVGS") : lcCode;
+    let code = efFirst ? "EF" : parkSV ? park : svSide ? (useUS ? "AVUV" : "AVGS") : lcCode;
+    const SPL = !efFirst && !parkSV ? monthlySplit(V, tot, sp, sv, tgt, A, monthUsd) : null, split = !!SPL && SPL.length > 1;
+    if (SPL && !split) code = SPL[0].opts[0];                                         // a split with one order is just that fund
+    MB = split ? SPL : null;
     const T = Math.round(tgt * 100);
     const aNone = aPick && A.picks.every(s => secVal(V, s) <= 1), aZero = aPick && secVal(V, aPick) <= 1;
     const aTxt = !aPick ? "" : ` Strategy A's sectors from the ${A.month} ranking are ${A.picks.map(s => `${s} (${SNAME[s]})`).join(", ")}; ` +
       (aNone ? `you don't hold any yet, so start with ${aPick}, the top-ranked one. The next buys add the others.`
         : aZero ? `you don't hold any ${aPick} yet, so it comes next.`
         : `you hold the least ${aPick}, so it comes next.`);
-    const why = efFirst ? `Put all of it in your emergency fund (a savings account). You have ${hkFull(efHave)} of ${hkFull(efNeed)}.`
+    const why = split ? `Split this month's ${usd(monthUsd)}: ${SPL.map(o => `${usd(o.usd)} of ${o.opts[0]}`).join(", ")}. `
+        + `Small value is ${tot > 0 ? (sv / tot * 100).toFixed(0) : 0}% of your plan (target ${T}%), so this brings it back toward ${T}%${A ? ` and levels A's sectors (${A.picks.join(", ")}, from the ${A.month} ranking)` : ""}. `
+        + `Fees: about ${usd2(SPL.reduce((a, o) => a + FEE(o.opts[0]) + o.usd * 0.0005, 0))}.`
+      : efFirst ? `Put all of it in your emergency fund (a savings account). You have ${hkFull(efHave)} of ${hkFull(efNeed)}.`
       : parkSV ? (useUS ? "Keep this month's money as US$ cash in IBKR. Don't buy anything." : "Buy IB01 with all of it. The signal is OFF.")
       : `Buy ${code} with all of it.` + (tot <= 0 ? (svSide ? "" : aTxt) : svSide ? ` Small value is ${(sv / tot * 100).toFixed(0)}% of your plan (target ${T}%).` : ` Momentum is ${(sp / tot * 100).toFixed(0)}% of your plan (target ${100 - T}%).` + aTxt);
     const waitTxt = FILTER_SWITCH && reached && waitingForOn(V) && sig === false ? " Small value has passed US$1,500, but the signal was already OFF, so nothing is sold: the filter starts once the signal turns ON." : "";
-    $("buyFund").textContent = code === "EF" ? "Savings" : code === "CASH" ? "Cash" : code; $("buyFund").dataset.code = code; $("buyWhy").textContent = why + waitTxt;
+    $("buyFund").textContent = split ? `Split: ${SPL.length} funds` : code === "EF" ? "Savings" : code === "CASH" ? "Cash" : code; $("buyFund").dataset.code = split ? "SPLIT" : code; $("buyWhy").textContent = why + waitTxt;
     const realAmt = contribAt(ageAt(today())), pay = payNow(realAmt);
     const bd = nextBuyDay(), moved = bd.getDate() !== 15;
     const bdTxt = bd.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" });
     const waiting = ibCashUsd(), wTxt = waiting > monthUsd + CASH_EXTRA ? ` The ${usd2(waiting)} already in IBKR has its own task above.` : waiting >= 1 ? ` Also invest the ${usd2(waiting)} already waiting in IBKR.` : "";
     $("buySub").textContent = (moved
-      ? `On ${bdTxt} (the 15th is a weekend or market holiday), pay ${hkFull(pay)} into IBKR, buy the fund below, then tap “I bought it”.`
-      : `On the 15th, pay ${hkFull(pay)} into IBKR, buy the fund below, then tap “I bought it”.`) + wTxt;
+      ? `On ${bdTxt} (the 15th is a weekend or market holiday), pay ${hkFull(pay)} into IBKR, buy ${split ? "the funds" : "the fund"} below, then tap “I bought it”.`
+      : `On the 15th, pay ${hkFull(pay)} into IBKR, buy ${split ? "the funds" : "the fund"} below, then tap “I bought it”.`) + wTxt;
     renderTodo({ V, sig, filterOn, risk, useUS, student, sp, sv, tot, usNow, A, monthUsd, tgt });
     for (const t in HOLD) { const hv = $("v" + t); if (hv) hv.textContent = holdHint(t, V); }
     $("hCASH").disabled = synced(); if (synced()) $("hCASH").value = rawCash() >= 0.005 ? rawCash().toFixed(2) : "";
@@ -775,6 +838,7 @@ td.r, th.r { text-align: right; }
     note.textContent = (miss.length ? `No price today for ${miss.join(", ")}. ` : "")
       + (HOLD.EF > 0 ? ` Emergency fund: ${hkFull(HOLD.EF)}, not counted in the plan.` : "");
   }
+  let MB = null;             // this month's split buy (list of orders), or null
   let holdTimer = null;
   async function saveShares() { if (db) await db.doc("plan/shares").set({ ...HOLD, updated: today() }); }
   $("hForm").addEventListener("input", () => {           // corrections: preview now, save a moment later
@@ -984,13 +1048,13 @@ td.r, th.r { text-align: right; }
     $("taHead").textContent = ACT.head; $("taText").textContent = ACT.text + ` Fees: about ${usd2(fees)}.`;
   }
 
-  function taRow(kind, i, t, opts, shares) {
+  function taRow(kind, i, t, opts, shares, pre = "ta") {
     const wrap = document.createElement("div"); wrap.className = "rowpair";
     const l1 = document.createElement("label"); l1.textContent = kind === "s" ? "Sold" : "Bought";
-    const sel = document.createElement("select"); sel.id = `ta${kind}F${i}`; opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; sel.appendChild(op); }); sel.value = t;
+    const sel = document.createElement("select"); sel.id = `${pre}${kind}F${i}`; opts.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; sel.appendChild(op); }); sel.value = t;
     if (kind === "s") sel.disabled = true; l1.appendChild(sel);
     const l2 = document.createElement("label"); l2.textContent = "Shares";
-    const inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal"; inp.id = `ta${kind}N${i}`; inp.value = isFinite(shares) ? (+shares).toFixed(4) : ""; l2.appendChild(inp);
+    const inp = document.createElement("input"); inp.type = "number"; inp.min = "0"; inp.step = "any"; inp.inputMode = "decimal"; inp.id = `${pre}${kind}N${i}`; inp.value = isFinite(shares) ? (+shares).toFixed(4) : ""; l2.appendChild(inp);
     wrap.append(l1, l2); return wrap;
   }
   const estBuy = (b, t) => { const p = px(t); return isFinite(p) ? Math.max(0, (b.usd * 0.999 - FEE(t)) / p) : NaN; };
@@ -1027,12 +1091,36 @@ td.r, th.r { text-align: right; }
     return est;
   }
   $("boughtBtn").addEventListener("click", () => {
+    if (($("buyFund").dataset.code === "SPLIT") && MB) {                       // a split buy: one row per order
+      const rows = $("mbRows"); rows.textContent = "";
+      MB.forEach((b, i) => { const r = taRow("b", i, b.opts[0], b.opts, estBuy(b, b.opts[0]), "mb"); rows.appendChild(r);
+        r.querySelector("select").addEventListener("change", ev => { const e = estBuy(b, ev.target.value); $(`mbbN${i}`).value = isFinite(e) ? e.toFixed(4) : ""; }); });
+      $("boughtForm").hidden = true; $("mbForm").hidden = false; return;
+    }
     $("bfFund").value = $("buyFund").dataset.code || $("buyFund").textContent;
     const est = bfEstimate(); $("bfShares").value = isFinite(est) ? est.toFixed(["EF", "CASH"].includes($("bfFund").value) ? 2 : 4) : "";
     $("boughtForm").hidden = false; $("bfShares").focus(); $("bfShares").select();
   });
   $("bfFund").addEventListener("change", () => { const est = bfEstimate(); $("bfShares").value = isFinite(est) ? est.toFixed(["EF", "CASH"].includes($("bfFund").value) ? 2 : 4) : ""; });
   $("bfCancel").addEventListener("click", () => { $("boughtForm").hidden = true; });
+  $("mbCancel").addEventListener("click", () => { $("mbForm").hidden = true; });
+  $("mbForm").addEventListener("submit", async ev => {
+    ev.preventDefault(); if (!MB) return;
+    const next = { ...HOLD }, done = [], r6 = v => Math.round(v * 1e6) / 1e6; let used = 0;
+    for (let i = 0; i < MB.length; i++) {
+      const t = $(`mbbF${i}`).value, n = Number($(`mbbN${i}`).value || 0);
+      if (!(n >= 0)) { $("hStatus").textContent = "Check the shares you bought."; return; }
+      if (n > 0) { next[t] = r6((+next[t] || 0) + n); done.push(`${n} ${t}`); if (isFinite(px(t))) used += n * px(t); }
+    }
+    if (!done.length) { $("hStatus").textContent = "Enter the shares you bought."; return; }
+    HOLD = next; $("mbForm").hidden = true; fillHoldForm(); renderBuy();
+    try {
+      await saveShares();
+      if (synced()) { IBS = { ...IBS, cashUsd: Math.max(0, +IBS.cashUsd - used), lastBuy: today() }; await db.doc("plan/ibkr").set(IBS); }
+      await autoCheckin(`Bought ${done.join(", ")}`);
+      $("hStatus").textContent = `Added ${done.join(", ")}.`;
+    } catch (e) { $("hStatus").textContent = "Couldn't save. Try again in a moment."; }
+  });
   $("boughtForm").addEventListener("submit", async ev => {
     ev.preventDefault();
     const t = $("bfFund").value, n = Number($("bfShares").value);
@@ -1083,7 +1171,7 @@ td.r, th.r { text-align: right; }
     if (!(s.retireIncome > 0) || !(s.swr > 0)) { $("setupStatus").textContent = "Enter the monthly income you want in retirement."; return; }
     const V = vals(sh), tot = planUsd(V);
     if (tot > 0 && !MKT) { $("setupStatus").textContent = "Prices are still loading. Wait a moment, then press Start again."; return; }
-    const next = norm({ ...s, ageDate: today(), startBalance: Math.round(tot * fxRate() * 100) / 100, setupDone: true });
+    const next = norm({ ...s, ageDate: today(), startBalance: Math.round(tot * fxRate() * 100) / 100, efStart: Math.round(+sh.EF || 0), setupDone: true });
     S = next; HOLD = { ...HOLD, ...sh };
     await db.doc("plan/settings").set(next); await saveShares();
     await autoCheckin(setupAgain ? "Plan restarted" : "Plan started");
