@@ -16,7 +16,7 @@ jobs:
           python3 - <<'PY'
           import json, urllib.request, csv, time
           for t in ["SSO","SPY","IB01.L","SHV","^GSPC"]:
-              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1000000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
+              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=725000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
               ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
