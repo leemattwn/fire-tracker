@@ -1,4 +1,4 @@
-name: tmp fetch low-vol data
+name: tmp fetch SSO and cash data
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,22 +10,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p kf lv && cd kf
+          mkdir -p lv2 && cd lv2
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
-          for f in Portfolios_Formed_on_BETA Portfolios_Formed_on_VAR Portfolios_Formed_on_RESVAR; do curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip; done
-          ls -la; cd ..
+          cd ..
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          for t in ["USMV","SPLV","SPY"]:
+          for t in ["SSO","SPY","IB01.L","SHV","^GSPC"]:
               u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1000000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
               ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
-              with open(f"lv/{t}.csv", "w", newline="") as f:
+              with open(f"lv2/{t.replace('^','')}.csv", "w", newline="") as f:
                   w = csv.writer(f); w.writerow(["date", "adjclose", "close"])
                   for a, b, c in zip(ts, adj, cl):
                       if b is not None: w.writerow([time.strftime("%Y-%m-%d", time.gmtime(a)), b, c])
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add kf lv && git commit -m "data: beta and variance portfolios, low-vol ETFs" && git push
+          git add lv2 && git commit -m "data: SSO, SPY, IB01, SHV" && git push
