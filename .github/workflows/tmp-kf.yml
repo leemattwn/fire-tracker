@@ -1,4 +1,4 @@
-name: tmp fetch large value funds
+name: tmp fetch low-vol data
 on:
   push:
     branches: [tmp-kf-industry]
@@ -10,12 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p lv
+          mkdir -p kf lv && cd kf
+          B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
+          for f in Portfolios_Formed_on_BETA Portfolios_Formed_on_VAR Portfolios_Formed_on_RESVAR; do curl -fsSL -A "Mozilla/5.0" -o x.zip $B/${f}_CSV.zip && unzip -o x.zip && rm x.zip; done
+          ls -la; cd ..
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          T = ["DFLVX","AVLV","VTV"]
-          for t in T:
-              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=500000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
+          for t in ["USMV","SPLV","SPY"]:
+              u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1000000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
               ts = d["timestamp"]; adj = d["indicators"]["adjclose"][0]["adjclose"]; cl = d["indicators"]["quote"][0]["close"]
@@ -26,4 +28,4 @@ jobs:
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add lv && git commit -m "data: large value" && git push
+          git add kf lv && git commit -m "data: beta and variance portfolios, low-vol ETFs" && git push
