@@ -12,7 +12,7 @@ permissions:
   issues: write
 
 env:
-  TOKEN_EXPIRES: "2027-10-17"   # the Flex token's end date; update it when you make a new token
+  TOKEN_EXPIRES: "2027-12-24"   # the Flex token's end date; update it when you make a new token
 
 concurrency:
   group: market-data          # shares the data folder with the market job, so commits don't collide
