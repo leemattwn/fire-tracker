@@ -15,7 +15,7 @@ jobs:
           cd ..
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          for t in ["IXN","IXJ","IXG","KXI","RXI","EXI","MXI","IXP","IXC","JXI","REET","ACWI","IOO"]:
+          for t in ["SPMO","XMMO","PDP"]:
               u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=725000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               try: d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
@@ -28,4 +28,4 @@ jobs:
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add lv2 && git commit -m "data: global sectors" && git push
+          git add lv2 && git commit -m "data: spmo" && git push
