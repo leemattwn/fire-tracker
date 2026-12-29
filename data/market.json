@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-28T17:53:51+00:00",
+ "updated": "2026-12-29T00:48:25+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
   "rule": "sp_or_avgs_150",
-  "date": "2026-12-24",
-  "close": 7430.93,
-  "sma150": 7531.13,
+  "date": "2026-12-28",
+  "close": 7418.97,
+  "sma150": 7530.76,
   "sp_above": false,
   "avgs_close": 26.835,
   "avgs_sma150": 28.424,
@@ -21,18 +21,18 @@
   "VOO": {
    "symbol": "VOO",
    "currency": "USD",
-   "price": 677.748,
-   "usd": 677.748,
+   "price": 679.22,
+   "usd": 679.22,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "AVUV": {
    "symbol": "AVUV",
    "currency": "USD",
-   "price": 113.14,
-   "usd": 113.14,
+   "price": 113.2,
+   "usd": 113.2,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "VUAA": {
    "symbol": "VUAA.L",
@@ -53,10 +53,10 @@
   "IB01": {
    "symbol": "IB01.L",
    "currency": "USD",
-   "price": 123.173,
-   "usd": 123.173,
+   "price": 123.243,
+   "usd": 123.243,
    "date": "2026-12-28",
-   "time": "2026-12-28T16:56+00:00"
+   "time": "2026-12-28T18:30+00:00"
   },
   "IUMO": {
    "symbol": "IUMO.L",
@@ -69,18 +69,18 @@
   "MTUM": {
    "symbol": "MTUM",
    "currency": "USD",
-   "price": 67.135,
-   "usd": 67.135,
+   "price": 67.49,
+   "usd": 67.49,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLB": {
    "symbol": "XLB",
    "currency": "USD",
-   "price": 49.74,
-   "usd": 49.74,
+   "price": 49.87,
+   "usd": 49.87,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLBS": {
    "symbol": "XLBS.L",
@@ -93,10 +93,10 @@
   "XLC": {
    "symbol": "XLC",
    "currency": "USD",
-   "price": 117.09,
-   "usd": 117.09,
+   "price": 117.0,
+   "usd": 117.0,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLCS": {
    "symbol": "XLCS.L",
@@ -109,10 +109,10 @@
   "XLE": {
    "symbol": "XLE",
    "currency": "USD",
-   "price": 62.295,
-   "usd": 62.295,
+   "price": 62.3,
+   "usd": 62.3,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLES": {
    "symbol": "XLES.L",
@@ -125,10 +125,10 @@
   "XLF": {
    "symbol": "XLF",
    "currency": "USD",
-   "price": 56.045,
-   "usd": 56.045,
+   "price": 55.98,
+   "usd": 55.98,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLFS": {
    "symbol": "XLFS.L",
@@ -141,10 +141,10 @@
   "XLI": {
    "symbol": "XLI",
    "currency": "USD",
-   "price": 169.532,
-   "usd": 169.532,
+   "price": 169.66,
+   "usd": 169.66,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLIS": {
    "symbol": "XLIS.L",
@@ -157,10 +157,10 @@
   "XLK": {
    "symbol": "XLK",
    "currency": "USD",
-   "price": 166.01,
-   "usd": 166.01,
+   "price": 167.34,
+   "usd": 167.34,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLKS": {
    "symbol": "XLKS.L",
@@ -173,10 +173,10 @@
   "XLP": {
    "symbol": "XLP",
    "currency": "USD",
-   "price": 89.536,
-   "usd": 89.536,
+   "price": 89.29,
+   "usd": 89.29,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLPS": {
    "symbol": "XLPS.L",
@@ -189,10 +189,10 @@
   "XLRE": {
    "symbol": "XLRE",
    "currency": "USD",
-   "price": 45.255,
-   "usd": 45.255,
+   "price": 45.18,
+   "usd": 45.18,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XRES": {
    "symbol": "XRES.L",
@@ -205,10 +205,10 @@
   "XLU": {
    "symbol": "XLU",
    "currency": "USD",
-   "price": 43.765,
-   "usd": 43.765,
+   "price": 43.63,
+   "usd": 43.63,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLUS": {
    "symbol": "XLUS.L",
@@ -221,10 +221,10 @@
   "XLV": {
    "symbol": "XLV",
    "currency": "USD",
-   "price": 181.815,
-   "usd": 181.815,
+   "price": 181.35,
+   "usd": 181.35,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLVS": {
    "symbol": "XLVS.L",
@@ -237,10 +237,10 @@
   "XLY": {
    "symbol": "XLY",
    "currency": "USD",
-   "price": 118.33,
-   "usd": 118.33,
+   "price": 118.51,
+   "usd": 118.51,
    "date": "2026-12-28",
-   "time": "2026-12-28T17:53+00:00"
+   "time": "2026-12-28T21:00+00:00"
   },
   "XLYS": {
    "symbol": "XLYS.L",
@@ -259,7 +259,7 @@
    }
   ]
  },
- "usdhkd": 7.8379,
+ "usdhkd": 7.8388,
  "alert": {
   "flip": "OFF",
   "date": "2026-11-17",
