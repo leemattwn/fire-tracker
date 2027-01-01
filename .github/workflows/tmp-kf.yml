@@ -16,7 +16,7 @@ jobs:
           cd ..
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          for t in ["AQMIX","RYMFX","ASFYX","PQTIX","BTOP","RSST","DBMF","SPY"]:
+          for t in ["AQMIX","RYMFX","ASFYX","PQTIX","RSST","DBMF","SPY"]:
               u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=-300000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               try: d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
