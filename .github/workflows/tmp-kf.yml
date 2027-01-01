@@ -13,10 +13,13 @@ jobs:
           mkdir -p lv2 && cd lv2
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
           ls
+          curl -sSL -A "Mozilla/5.0" -o GS10.csv "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10" || true
+          curl -sSL -A "Mozilla/5.0" -o GS5.csv "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS5" || true
+          head -3 GS10.csv
           cd ..
           python3 - <<'PY'
           import json, urllib.request, csv, time
-          for t in ["NTSX","RSSB","IEF","VT","SPY"]:
+          for t in ["NTSX"]:
               u = f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=725000000&period2={int(time.time())}&interval=1d&events=div%2Csplit&includeAdjustedClose=true"
               req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
               try: d = json.load(urllib.request.urlopen(req, timeout=60))["chart"]["result"][0]
@@ -29,4 +32,4 @@ jobs:
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add lv2 && git commit -m "data: ntsx rssb" && git push
+          git add lv2 && git commit -m "data: fred yields" && git push
