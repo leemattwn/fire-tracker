@@ -306,12 +306,12 @@ td.r, th.r { text-align: right; }
   // Neutral placeholders only: nobody's real numbers live in this public file. Each person's own figures are entered
   // in the first-run setup and saved on their device.
   const DEFAULTS = { dob: "2000-01-01", ageDate: "2026-01-01", age: 26, gradAge: 22, studentMonthly: 1000, monthly: 10000, living: 10000,
-                     retireIncome: 20000, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 60, efStart: 0 };   // efStart: HK$ already in your emergency fund on the plan's start day
+                     retireIncome: 20000, swr: 4, realReturn: 6, inflation: 2.5, startBalance: 0, svShare: 62.5, efStart: 0 };   // efStart: HK$ already in your emergency fund on the plan's start day
   let S = { ...DEFAULTS };
   let checkins = [];
   let db = null, canWrite = true;
   const YR = 365.25 * 864e5;
-  const SWR = 4, RET = 6, SV = 60;   // fixed: 4% withdrawals, 6% a year after inflation, 60% small value / 40% strategy A
+  const SWR = 4, RET = 6, SV = 62.5;   // fixed: 4% withdrawals, 6% a year after inflation; small value is 62.5% of the small value + A part (50/30 of the whole plan, with 20% RSST)
   const futInfl = () => (MKT && MKT.cpi && isFinite(MKT.cpi.avg20) ? MKT.cpi.avg20 : 2.5);   // future inflation = Hong Kong's 20-year average
   function norm(raw) {
     raw = raw || {};
@@ -623,9 +623,9 @@ td.r, th.r { text-align: right; }
   // ---------- holdings and this month's buy ----------
   const H_IDS = { hIUMO: "IUMO", hMTUM: "MTUM", hVUAA: "VUAA", hVOO: "VOO", hAVUV: "AVUV", hAVGS: "AVGS", hRSST: "RSST", hIB01: "IB01", hCASH: "CASH", hEF: "EF" };
   let HOLD = { IUMO: 0, MTUM: 0, VUAA: 0, VOO: 0, AVUV: 0, AVGS: 0, RSST: 0, IB01: 0, CASH: 0, EF: 0 };
-  // The 40% side (decided 9 Dec 2026): new money goes to strategy A, the 3 sectors with the strongest 12-month momentum
+  // The momentum side (decided 9 Dec 2026; 30% of the plan since 2 Jan 2027): new money goes to strategy A, the 3 sectors with the strongest 12-month momentum
   // (skipping the latest month), keeping a sector you hold while it stays in the top 5. Small buys use the US-listed SPDR
-  // funds until A is worth A_IRISH, then the Invesco Irish versions (same indices). Any other fund on the 40% side is swapped into A.
+  // funds until A is worth A_IRISH, then the Invesco Irish versions (same indices). Any other fund on the momentum side is swapped into A.
   const SECT = ["XLB", "XLC", "XLE", "XLF", "XLI", "XLK", "XLP", "XLRE", "XLU", "XLV", "XLY"];
   const UC = { XLB: "XLBS", XLC: "XLCS", XLE: "XLES", XLF: "XLFS", XLI: "XLIS", XLK: "XLKS", XLP: "XLPS", XLRE: "XRES", XLU: "XLUS", XLV: "XLVS", XLY: "XLYS" };
   const SNAME = { XLB: "materials", XLC: "communication", XLE: "energy", XLF: "financials", XLI: "industrials", XLK: "technology", XLP: "consumer staples", XLRE: "real estate", XLU: "utilities", XLV: "health care", XLY: "consumer discretionary" };
@@ -655,7 +655,7 @@ td.r, th.r { text-align: right; }
   const secVal = (V, s) => (V[s] || 0) + (V[UC[s]] || 0);
   let PA = null;                                                                     // data/paper_a.json: the latest month's momentum ranking
   // Strategy A's 3 sectors for now: the ones you hold that still rank in the top 5 (best first), topped up with the best-ranked
-  // others. Ranks come from the paper test's latest monthly signal. null if that isn't loaded (then the 40% side buys IUMO/MTUM).
+  // others. Ranks come from the paper test's latest monthly signal. null if that isn't loaded (then the momentum side buys IUMO/MTUM).
   function aTargets(V) {
     const m = PA && Array.isArray(PA.months) && PA.months[PA.months.length - 1], sg = m && m.signal;
     if (!sg || SECT.some(s => !isFinite(+sg[s]))) return null;
@@ -760,9 +760,9 @@ td.r, th.r { text-align: right; }
     if (orders.length) big.usd += Math.round(m) - orders.reduce((a, o) => a + o.usd, 0);
     return orders.length ? orders : null;
   }
-  // RSST (decided 2 Jan 2027): 20% of the plan in the Return Stacked US Stocks & Managed Futures ETF (about 1x US stocks
-  // plus 1x trend-following futures). The other 80% keeps the 60/40 split between small value and strategy A, so the
-  // whole plan aims for 48% small value, 32% strategy A and 20% RSST. It is filled by the monthly buy (no selling),
+  // RSST (decided 2 Jan 2027, split set to 50/30/20 the same day): 20% of the plan in the Return Stacked US Stocks & Managed Futures ETF (about 1x US stocks
+  // plus 1x trend-following futures). The other 80% is split 62.5/37.5 between small value and strategy A, so the
+  // whole plan aims for 50% small value, 30% strategy A and 20% RSST. It is filled by the monthly buy (no selling),
   // going to whichever of the three is furthest below its target. RSST is US-listed and has no Irish version, so it is
   // never moved to an Irish fund; it counts towards the US$ held in US-listed funds (estate-tax line).
   const STACK = 0.20;
@@ -991,7 +991,7 @@ td.r, th.r { text-align: right; }
   const FILTER_MIN = 1500;   // US$ in small value before the filter is worth its switching fees
   const CASH_EXTRA = 50;    // US$: cash beyond this month's buy plus this gets its own "invest your cash" task
   const US_MOVE = 1500;      // move US-listed funds to the Irish ones as soon as they pass this (lowered from 3,000 on 10 Dec 2026; pays back in about a year)
-  const BAND = 0.10;         // rebalance when small value is more than 10 points from its target (60%)
+  const BAND = 0.10;         // rebalance when small value is more than 10 points from its target (62.5% of small value + A)
   let ACT = null;
   function planAction(c) {
     const { V, sig, filterOn, risk, useUS, sp, sv, tot, usNow, A, monthUsd, tgt } = c, sh = t => +HOLD[t] || 0;   // tot, sp, sv: without RSST   // useUS: this month's buy is small
@@ -1011,12 +1011,12 @@ td.r, th.r { text-align: right; }
     }
     if (A) {                                    // strategy A: a held sector that fell out of the top 5 (or a 4th one) is swapped;
       const drop = SECT.filter(s => secVal(V, s) > 1 && !A.picks.includes(s));   // MTUM (the old momentum half) goes into A too (10 Dec 2026)
-      const old = ["MTUM", "VOO"].filter(t => V[t] > 1).concat(["VUAA", "IUMO"].filter(t => V[t] >= 100)), out = [...drop, ...old];   // other funds on the 40% side go into A too (12 Dec 2026); London ones only from US$100, below that the US$1.70 sell isn't worth it
+      const old = ["MTUM", "VOO"].filter(t => V[t] > 1).concat(["VUAA", "IUMO"].filter(t => V[t] >= 100)), out = [...drop, ...old];   // other funds on the momentum side go into A too (12 Dec 2026); London ones only from US$100, below that the US$1.70 sell isn't worth it
       if (out.length) {
         const sells = allOf([...drop.flatMap(s => [s, UC[s]]), ...old]), amt = sells.reduce((a, s) => a + s.usd, 0);
         const add = A.picks.filter(s => secVal(V, s) <= 1), to = add.length ? add : A.picks, each = amt / to.length;
         const buys = to.map(s => { const t = sectTicker(s, each); return { opts: [t, t === s ? UC[s] : s], usd: each }; });
-        const why = !drop.length ? `strategy A replaces ${old.length > 1 ? "them" : "it"} on the 40% side`
+        const why = !drop.length ? `strategy A replaces ${old.length > 1 ? "them" : "it"} on the momentum side`
           : out.length > 1 ? "they are no longer in strategy A" : `${SNAME[drop[0]]} ranks ${A.rank[drop[0]]} of 11 now`;
         return { kind: "rotate", head: `Strategy A: swap ${list(out)} for ${list(to)}`, note: `Rotated strategy A: ${out.join(", ")} to ${to.join(", ")}`,
           text: `Sell all your ${list(sells.map(s => s.t))} (${usd(amt)}): ${why}. Buy ${buys.map(b => `${usd(b.usd)} of ${b.opts[0]}`).join(" and ")}.`,

@@ -1,6 +1,6 @@
 # Investment plan
 
-A personal investment plan tracker for a 48% small value / 32% momentum (strategy A) / 20% RSST plan, with a live market-trend signal.
+A personal investment plan tracker for a 50% small value / 30% momentum (strategy A) / 20% RSST plan, with a live market-trend signal.
 
 **Open it:** https://leemattwn.github.io/fire-tracker/
 
@@ -8,21 +8,21 @@ The app only shows what to do and what happened. This page explains the rules be
 
 ## The plan
 
-- **Split (from 2 Jan 2027):** 48% small value, 32% strategy A (industry momentum), 20% RSST. RSST is the Return Stacked US Stocks & Managed Futures ETF: about 1x US stocks plus 1x trend-following futures in one fund (fee 0.99%). Small value and A keep their 60/40 split of the other 80%.
+- **Split (from 2 Jan 2027):** 50% small value, 30% strategy A (industry momentum), 20% RSST. RSST is the Return Stacked US Stocks & Managed Futures ETF: about 1x US stocks plus 1x trend-following futures in one fund (fee 0.99%). Small value and A split the other 80% as 62.5/37.5.
   - RSST is US-listed with no Irish version, so it is never moved to an Irish fund. It counts towards the US-listed total shown for the US estate-tax line.
   - Nothing is sold to make room for it: the monthly buys fill it.
   - Each year, compare RSST's trend layer (RSST's return minus the S&P 500's) with a managed-futures fund such as DBMF. If it keeps lagging by 2+ points a year, reconsider it.
 - **Strategy A:** each month, rank the 11 US sector funds by their return over the past 12 months, skipping the latest month. Hold 3 of them: any you already hold that still rank in the top 5, topped up with the best-ranked others. When one you hold drops below 5th, the app shows a task to swap it. The ranking comes from the paper test (`data/paper_a.json`), updated on the first trading days of each month.
   - New momentum money goes to whichever of the 3 you hold least.
-  - Any other fund on the 40% side is swapped into A's three sectors in equal amounts. A London-listed one is swapped only from US$100, because below that the US$1.70 sell isn't worth it.
+  - Any other fund on the momentum side is swapped into A's three sectors in equal amounts. A London-listed one is swapped only from US$100, because below that the US$1.70 sell isn't worth it.
 - **Which funds:**
   - Small value: AVUV (US-listed) for buys under US$800, AVGS (Irish) for bigger ones.
   - Strategy A: the US-listed SPDR sector funds (XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY) until A is worth US$50,000 in total. After that, buys of US$800 or more use the Invesco Irish versions (XLBS, XLCS, XLES, XLFS, XLIS, XLKS, XLPS, XRES, XLUS, XLVS, XLYS). A swaps about 3.4 sectors a year, and below about US$50k the extra London costs (US$1.70 vs US$0.35 a trade, 0.14% vs 0.08% fund fee, wider spreads) outweigh the Irish funds' dividend-tax saving.
   - All of these trade in fractions at IBKR.
-- **Monthly buy (the 15th):** up to US$600, the whole amount goes to the one part that is furthest below its target in US$ (RSST, small value, or the A sector you hold least). Above US$600 it is split: RSST first gets what brings it back toward 20%, then small value gets what brings it back toward its share, and the rest goes to A's three sectors, the least-held first, so they end level. No order is under US$200, a tiny one is folded into the next order, and once A is held in Irish funds each sector order is at least US$800. Anything that can't be balanced this month is balanced by next month's buy. "I bought it" then shows one row per order. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date. The amount rises with Hong Kong inflation once a year from the plan start.
+- **Monthly buy (the 15th):** up to US$600, the whole amount goes to the one part that is furthest below its target in US$ (RSST, small value, or the A sector you hold least). Above US$600 it is split: RSST first gets what brings it back toward 20%, then small value gets what brings it back toward 50%, and the rest goes to A's three sectors, the least-held first, so they end level. No order is under US$200, a tiny one is folded into the next order, and once A is held in Irish funds each sector order is at least US$800. Anything that can't be balanced this month is balanced by next month's buy. "I bought it" then shows one row per order. If the 15th is a weekend or a New York/London market holiday, buy on the next day both are open; the app and the reminder show that date. The amount rises with Hong Kong inflation once a year from the plan start.
 - **Move to Irish funds:** once AVUV passes US$1,500, sell it and buy AVGS. Once A is worth US$50,000, its US sector funds move to their Invesco twins in one batch. This keeps US-listed holdings under the US$60,000 US estate-tax line, and Irish funds pay less dividend tax.
 - **Cash waiting in IBKR:** cash beyond this month's buy (for example after selling a fund) gets its own task: it tops up RSST first if it is below 20%, then whichever of small value and A is below target, split across A's sectors so they stay even. It is not treated as small value. Orders under US$50 are folded into the other side.
-- **Rebalance:** whenever small value drifts outside 50–70% of the small value + A part (RSST is not part of this check). Monthly buys normally keep it inside the band, so this is rare.
+- **Rebalance:** whenever small value drifts more than 10 points from 62.5% of the small value + A part (52.5–72.5%) (RSST is not part of this check). Monthly buys normally keep it inside the band, so this is rare.
 - **Emergency fund (from full-time work):** 6 months of living costs in savings or IB01 comes first. It sits outside the plan. The plan line, the FI age and the chart all pause during those months (nothing is added to the plan), and the chart marks where the fund is full and investing starts.
 
 ## The signal
