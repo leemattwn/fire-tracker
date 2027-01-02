@@ -13,8 +13,8 @@ jobs:
           mkdir -p lv2 && cd lv2
           B=https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
           ls
-          curl -sSL -A "Mozilla/5.0" -o TSMOM.xlsx "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Time-Series-Momentum-Factors-Monthly.xlsx" || true
-          curl -sSL -A "Mozilla/5.0" -o CENTURY.xlsx "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Century-of-Factor-Premia-Monthly.xlsx" || true
+          for u in "Century-of-Evidence-on-Trend-Following-Investing" "A-Century-of-Evidence-on-Trend-Following-Investing" "Time-Series-Momentum-Original-Paper-Data" "Century-of-Evidence-on-Trend-Following-Investing-Monthly"; do curl -sSL -A "Mozilla/5.0" -o "T_$u.xlsx" "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/$u.xlsx" || true; done
+          file T_*.xlsx || true
           ls -la *.xlsx || true
           cd ..
           python3 - <<'PY'
@@ -32,4 +32,4 @@ jobs:
               print(t, len(ts)); time.sleep(1)
           PY
           git config user.name bot && git config user.email bot@x
-          git add lv2 && git commit -m "data: aqr tsmom" && git push
+          git add lv2 && git commit -m "data: aqr century trend" && git push
