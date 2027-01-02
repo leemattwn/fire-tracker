@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "market.json")
 FUNDS = {  # tracker name -> Yahoo symbol
     "VOO": "VOO", "AVUV": "AVUV", "VUAA": "VUAA.L", "AVGS": "AVGS.L",
-    "IB01": "IB01.L", "IUMO": "IUMO.L", "MTUM": "MTUM",
+    "IB01": "IB01.L", "IUMO": "IUMO.L", "MTUM": "MTUM", "RSST": "RSST",
 }
 # Strategy A's sector funds (from Dec 2026): SPDR US-listed for small buys, Invesco Irish (same indices, US$ lines) for big ones.
 SECTORS = {"XLB": "XLBS", "XLC": "XLCS", "XLE": "XLES", "XLF": "XLFS", "XLI": "XLIS", "XLK": "XLKS",
