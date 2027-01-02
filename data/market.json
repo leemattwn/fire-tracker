@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T02:09:27+00:00",
+ "updated": "2027-01-02T02:19:53+00:00",
  "errors": [],
  "signal_source": "yahoo",
  "signal": {
@@ -71,6 +71,14 @@
    "currency": "USD",
    "price": 66.59,
    "usd": 66.59,
+   "date": "2026-12-31",
+   "time": "2026-12-31T21:00+00:00"
+  },
+  "RSST": {
+   "symbol": "RSST",
+   "currency": "USD",
+   "price": 31.39,
+   "usd": 31.39,
    "date": "2026-12-31",
    "time": "2026-12-31T21:00+00:00"
   },
