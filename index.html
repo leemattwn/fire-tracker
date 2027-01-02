@@ -672,6 +672,12 @@ td.r, th.r { text-align: right; }
   // which outweighs the ~0.25%/yr dividend-tax saving until about US$50k (alpha/irish_breakeven.py, central case).
   // Past that, they move to Irish in one batch, which also keeps US-listed holdings under the US$60k estate-tax line.
   const A_IRISH = 50000;
+  // 2 Jan 2027: A also moves once all US-listed holdings (AVUV, A's US funds, RSST, any MTUM/VOO) reach US_IRISH_AT, so the total
+  // stays under the US$60k US estate-tax line for non-residents. On the plan's path that is at about age 25, with A near US$33k.
+  // The cost model (alpha/irish_breakeven.py: TER 0.14% vs 0.08%, 15% vs 30% tax on the ~2.15% sector yield, London orders and
+  // spreads, ~3.4 swaps a year) puts break-even near US$20-30k of A, so moving at ~US$33k costs nothing and pays back the
+  // ~US$41 move in about 4 years. RSST stays US-listed (no Irish version); its exposure above US$60k was accepted.
+  const US_IRISH_AT = 55000;
   let A_IE = false;          // set in render: A is held in Irish funds (worth >= A_IRISH, or already mostly Irish)
   const sectTicker = (s, amt) => (A_IE && amt >= DIRECT_MIN ? UC[s] : s);
   const sumOf = (V, ts) => ts.reduce((a, t) => a + (V[t] || 0), 0);   // fund shares; CASH = US$ waiting while the signal is OFF; EF = emergency fund in HK$ (outside the plan)
@@ -788,7 +794,7 @@ td.r, th.r { text-align: right; }
     const tot = sp + sv, student = ageAt(today()) < S.gradAge;   // tot: small value + strategy A (RSST is counted on its own)
     const rs = V.RSST || 0, all = tot + rs;
     const usNow = sumOf(V, US_LISTED);
-    A_IE = sumOf(V, SECT_ALL) >= A_IRISH || sumOf(V, SECT.map(s => UC[s])) > sumOf(V, SECT) + 1;
+    A_IE = sumOf(V, SECT_ALL) >= A_IRISH || usNow + rs >= US_IRISH_AT || sumOf(V, SECT.map(s => UC[s])) > sumOf(V, SECT) + 1;
     // Which listing depends on the size of this month's buy. London trades cost US$1.70 against US$0.35 in New York,
     // so small buys go to MTUM/AVUV and are moved to the Irish funds in one go once they pass US$1,500.
     const monthUsd = payNow(contribAt(ageAt(today()))) / fxRate(), useUS = monthUsd < DIRECT_MIN;
@@ -858,11 +864,12 @@ td.r, th.r { text-align: right; }
       if (efWhere() === "cash" && +HOLD.EF > 0) parts.push(`${hkFull(Math.min(+HOLD.EF, +IBS.cashUsd * fxRate()))} emergency fund (not counted)`);
       const c = document.createElement("p"); c.className = "small muted"; c.textContent = `Cash in IBKR ${usd2(+IBS.cashUsd)}: ${parts.join(" · ")}.`; box.appendChild(c);
     }
-    const us = sumOf(V, US_LISTED) + rs, note = $("usNote");
+    const us = sumOf(V, US_LISTED), note = $("usNote");   // RSST's own exposure was accepted (2 Jan 2027), so only the rest is flagged
     note.className = "small " + (us > 50000 ? "warn" : "muted");
     const miss = missingPx();
     note.textContent = (miss.length ? `No price today for ${miss.join(", ")}. ` : "")
-      + (HOLD.EF > 0 ? ` Emergency fund: ${hkFull(HOLD.EF)}, not counted in the plan.` : "");
+      + (HOLD.EF > 0 ? ` Emergency fund: ${hkFull(HOLD.EF)}, not counted in the plan.` : "")
+      + (us + rs > 60000 ? ` US-listed funds: ${usd(us + rs)}, above the US$60,000 US estate-tax line${rs > 60000 ? " (RSST alone: accepted on 2 Jan 2027)" : ""}.` : "");
   }
   let MB = null;             // this month's split buy (list of orders), or null
   let holdTimer = null;
@@ -991,6 +998,7 @@ td.r, th.r { text-align: right; }
   const FILTER_MIN = 1500;   // US$ in small value before the filter is worth its switching fees
   const CASH_EXTRA = 50;    // US$: cash beyond this month's buy plus this gets its own "invest your cash" task
   const US_MOVE = 1500;      // move US-listed funds to the Irish ones as soon as they pass this (lowered from 3,000 on 10 Dec 2026; pays back in about a year)
+  const RS_BAND = 0.05, RS_BAND_FROM = 5000;   // RSST band: 20% +/- 5 points, checked once the plan is worth US$5,000
   const BAND = 0.10;         // rebalance when small value is more than 10 points from its target (62.5% of small value + A)
   let ACT = null;
   function planAction(c) {
@@ -1025,7 +1033,7 @@ td.r, th.r { text-align: right; }
     }
     const cash = ibCashUsd();
     if (cash > (monthUsd || 0) + CASH_EXTRA) {   // money waiting beyond this month's buy: top up whichever side is below target
-      const rs = V.RSST || 0; let toRS = Math.min(cash, Math.max(0, STACK * (tot + rs + cash) - rs)); if (toRS < 50) toRS = 0; else if (cash - toRS < 50) toRS = cash;
+      const rs = V.RSST || 0; let toRS = Math.min(cash, Math.max(0, STACK * (tot + rs + cash) - rs)); if (toRS < 50) toRS = 0; else if (cash - toRS < 50) toRS = cash;   // US$50: a US order's US$0.35 fee equals about a month of expected return (8.5%/yr) on US$50, so smaller amounts wait for the next monthly buy
       const rest = cash - toRS, all = tot + rest; let toA = Math.min(rest, Math.max(0, (1 - tgt) * all - sp)), toSV = rest - toA; const buys = [];
       if (toRS > 0) buys.push({ opts: ["RSST"], usd: toRS });
       if (rest > 0) { if (toSV < 50) { toA += toSV; toSV = 0; } else if (toA < 50) { toSV += toA; toA = 0; } }   // no separate order under US$50: a fee for nothing
@@ -1052,6 +1060,29 @@ td.r, th.r { text-align: right; }
         sells, buys };
     }
     const canRebal = tot > 0 && !(filterOn && sig === false);
+    // RSST band (2 Jan 2027): back to 20% when it leaves 15-25% of the plan, from a plan of US$5,000 (below that the monthly buys fix it).
+    // Backtest 1985-2026 (alpha/rsstband.py, 20-year windows at HK$25,000 a month): without a band RSST drifts above 25% in 74% of
+    // windows (max 29%); the 15-25% band trades about once in 20 years and ends a median 0.5% ahead (worst 0.3% behind).
+    const rsNow = V.RSST || 0, allNow = tot + rsNow;
+    if (canRebal && allNow >= RS_BAND_FROM && Math.abs(rsNow / allNow - STACK) > RS_BAND) {
+      const over = rsNow / allNow > STACK, move = Math.abs(rsNow - STACK * allNow);
+      const aPick = A ? A.picks.slice().sort((a, b) => secVal(V, a) - secVal(V, b) || A.rank[a] - A.rank[b])[0] : null;
+      const svLow = sv / tot < SV / 100, big = move >= DIRECT_MIN;
+      let sells, to, alt;
+      if (over) {                                                        // sell RSST, buy whichever of small value and A is below its share
+        sells = [{ t: "RSST", sh: move / px("RSST"), usd: move }];
+        to = svLow ? (big ? "AVGS" : "AVUV") : aPick ? sectTicker(aPick, move) : big ? "IUMO" : "MTUM";
+        alt = svLow ? (to === "AVUV" ? "AVGS" : "AVUV") : aPick ? (to === aPick ? UC[aPick] : aPick) : to === "MTUM" ? "IUMO" : "MTUM";
+      } else {                                                           // sell from whichever of small value and A is above its share, buy RSST
+        const order = svLow ? LC.slice().sort((a, b) => V[b] - V[a]) : ["AVUV", "AVGS"];
+        let left = move; sells = [];
+        for (const t of order) { if (left <= 1 || V[t] <= 1) continue; const take = Math.min(left, V[t]); sells.push({ t, sh: take >= V[t] - 0.5 ? sh(t) : take / px(t), usd: take }); left -= take; }
+        to = "RSST"; alt = "RSST";
+      }
+      return { kind: "rebal", head: `Rebalance: RSST is ${(rsNow / allNow * 100).toFixed(0)}% of the plan`, note: "Rebalanced RSST",
+        text: `RSST is outside its 15–25% band. Sell ${sells.map(s => `${usd(s.usd)} of ${s.t}`).join(" and ")}. Buy ${to} with the money, to bring RSST back to ${Math.round(STACK * 100)}%.`,
+        sells, buys: [{ opts: alt === to ? [to] : [to, alt], usd: move }] };
+    }
     if (canRebal && Math.abs(sv / tot - SV / 100) > BAND) {
       const over = sv / tot > SV / 100, move = Math.abs(sv - SV / 100 * tot);
       const order = over ? ["AVUV", "AVGS"] : LC;                         // large-cap side: VUAA and VOO (kept from before) are sold first
